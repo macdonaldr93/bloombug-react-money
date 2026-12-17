@@ -57,7 +57,9 @@ update them when you update the lockfile.
 
 New dependency versions must have been on npm for at least 7 days, including
 the ones they pull in. Dependabot waits 7 days, and `min-release-age` in
-`.npmrc` makes npm resolve nothing newer. npm 10, which comes with Node 22,
+`.npmrc` makes npm resolve nothing newer. @bloombug/money is the exception:
+it's the core library, from the same maintainer, so new releases are used
+right away. npm 10, which comes with Node 22,
 ignores it, so add or upgrade dependencies with npm 11 (Node 24).
 
 ## Commits
