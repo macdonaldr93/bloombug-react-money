@@ -6,6 +6,8 @@ updates:
       interval: weekly
     cooldown:
       default-days: 7
+      # The core library, from the same maintainer: used right away.
+      exclude: ['@bloombug/money']
     ignore:
       - dependency-name: '@types/node'
         update-types: [version-update:semver-major]
