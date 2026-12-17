@@ -61,7 +61,8 @@
     "format": "prettier --write src test scripts bench examples .github \"docs/*.md\" \"*.{json,md,mjs,ts}\"",
     "typecheck": "tsc",
     "size": "size-limit",
-    "check:package": "publint --pack npm && attw --pack . --profile node16"
+    "check:package": "publint --pack npm && attw --pack . --profile node16",
+    "bench": "npm run build && vitest bench --run --config vitest.bench.config.ts"
   },
   "peerDependencies": {
     "@bloombug/money": "^5.0.0",
