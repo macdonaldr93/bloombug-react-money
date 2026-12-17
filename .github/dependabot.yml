@@ -1,7 +1,7 @@
 version: 2
 updates:
   - package-ecosystem: npm
-    directory: /
+    directories: [/, /examples/getting-started]
     schedule:
       interval: weekly
     cooldown:
