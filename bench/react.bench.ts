@@ -132,19 +132,16 @@ scenario(
   })
 );
 
-scenario(
-  'mint.formatter() uncached, as useMoneyFormatter() was before sharing',
-  {
-    'formatter() x 1,000': () => {
-      for (let i = 0; i < N; i++) mint.formatter();
-    },
-    'formatter(undefined, new options) x 1,000': () => {
-      for (let i = 0; i < N; i++) {
-        mint.formatter(undefined, { currencyDisplay: 'code' });
-      }
-    },
-    'money.format() x 1,000': () => {
-      for (const m of prices) m.format();
-    },
-  }
-);
+scenario('mint.formatter() and money.format() outside React', {
+  'formatter() x 1,000': () => {
+    for (let i = 0; i < N; i++) mint.formatter();
+  },
+  'formatter(undefined, new options) x 1,000': () => {
+    for (let i = 0; i < N; i++) {
+      mint.formatter(undefined, { currencyDisplay: 'code' });
+    }
+  },
+  'money.format() x 1,000': () => {
+    for (const m of prices) m.format();
+  },
+});
