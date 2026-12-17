@@ -10,12 +10,12 @@ These don't run in CI.
 
 ```shell
 npm ci
-npm run bench   # builds, then runs vitest bench
+NODE_ENV=production npm run bench   # builds, then runs vitest bench
 ```
 
 It builds first and loads the package from `dist/`, so it measures the code
-that ships, not `src/`. Run it with `NODE_ENV=production` to measure React's
-production build, as your users get it.
+that ships, not `src/`. `NODE_ENV=production` measures React's production
+build, as your users get it; leave it out to measure the development build.
 
 ## What's measured
 

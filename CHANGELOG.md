@@ -4,7 +4,7 @@ All notable changes to this project are documented here. The format is based
 on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project
 follows [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [5.0.0] - 2026-12-17
 
 v5 supports [@bloombug/money v5](https://github.com/macdonaldr93/bloombug-money/blob/main/CHANGELOG.md).
 See [Upgrading from v4 to v5](docs/MIGRATING-v5.md) for before-and-after
@@ -27,7 +27,7 @@ published.
   `useMoneyFormatter()`.
 - `MoneyText` takes Money only, as `money`. The `amount` and `currency` props
   are removed, and format options move from top-level props into `options`.
-- `MoneyText` takes no children.
+- `MoneyText`'s types take no children; v4 ignored them too.
 - `IMintContext` is removed.
 - Needs React 18.3 or later and Node 22.12 or later.
 
@@ -39,11 +39,11 @@ published.
   `aria-*`, `data-*`, event handlers and `ref`.
 - React Server Components: `MoneyText` needs no provider and runs on the
   server, and the provider and hooks are marked `'use client'`.
-- React 19 support.
-- ESM and CommonJS builds with types for both, through `exports`, and
-  `sideEffects: false`.
-- `MintProvider` accepts a Mint from another copy of @bloombug/money, as
-  `npm link` or a workspace can give you.
+- React 19 types: v4's used `ReactChild`, which React 19 removed.
+- `exports`, with ESM and CommonJS types for both, and `sideEffects: false`.
+- `MintProvider` and the hooks accept a Mint from another copy of
+  @bloombug/money, as `npm link` or a workspace can give you. `MoneyText`
+  still needs Money from the copy this package resolves.
 - React DevTools show `MintContext` and `MoneyText` by name.
 
 ### Changed
@@ -54,10 +54,11 @@ published.
 
 ### Removed
 
-- `useExchange()`, which was never exported from the package. Use an
+- `useExchange()`, which v4's README documented but the package never
+  exported. Use an
   `Exchange` from @bloombug/money.
 
 Earlier releases are listed on
 [GitHub](https://github.com/macdonaldr93/bloombug-react-money/tags).
 
-[Unreleased]: https://github.com/macdonaldr93/bloombug-react-money/compare/v4.2.0...HEAD
+[5.0.0]: https://github.com/macdonaldr93/bloombug-react-money/compare/v4.2.0...v5.0.0

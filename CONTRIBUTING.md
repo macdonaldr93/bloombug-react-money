@@ -29,6 +29,10 @@ npm run test:dist   # build, then check dist: exports, 'use client', Server Comp
 npm run test:types  # type tests
 ```
 
+CI also runs the example against the build (see
+[examples/README.md](examples/README.md)). `npm run bench` times rendering; see
+[bench/README.md](bench/README.md). Neither is needed for most changes.
+
 Please add a test for any bug fix or new behaviour.
 
 Code samples fenced as `js`, `ts`, `jsx` or `tsx` in the README and `docs/`
@@ -53,7 +57,8 @@ update them when you update the lockfile.
 
 New dependency versions must have been on npm for at least 7 days, including
 the ones they pull in. Dependabot waits 7 days, and `min-release-age` in
-`.npmrc` makes npm 11 resolve nothing newer.
+`.npmrc` makes npm resolve nothing newer. npm 10, which comes with Node 22,
+ignores it, so add or upgrade dependencies with npm 11 (Node 24).
 
 ## Commits
 

@@ -1,8 +1,5 @@
 # @bloombug/react-money
 
-![NPM](https://img.shields.io/npm/l/@bloombug/react-money)
-![npm bundle size (scoped)](https://img.shields.io/bundlephobia/minzip/@bloombug/react-money)
-
 React components and hooks for
 [@bloombug/money](https://macdonaldr93.github.io/bloombug-money/).
 
@@ -10,11 +7,11 @@ React components and hooks for
 npm install @bloombug/react-money @bloombug/money
 ```
 
-Works with React 18.3 or later and @bloombug/money 5, in the browsers and
+Works with React 18.3 or 19 and @bloombug/money 5, in the browsers and
 Node versions @bloombug/money supports (Node 22.12 or later). Upgrading from
 v4? Read the [migration guide](MIGRATING-v5.md).
 
-The package is small: everything together is about 650 B minified and
+The package is small: everything together is about 750 B minified and
 brotlied, on top of React and @bloombug/money, which are peer dependencies.
 
 ## Concepts
@@ -31,8 +28,9 @@ package puts a Mint where your components can reach it:
   Server Components.
 
 The locale lives in the Mint. `format()`, `useMoneyFormatter()` and
-`MoneyText` all use the Mint's `defaultLocale` unless you pass another, so
-they always agree.
+`MoneyText` all use a Mint's `defaultLocale` unless you pass another, so the
+server and the browser agree. `format()` and `MoneyText` use the Mint that
+made the Money; `useMoneyFormatter()` uses the provider's.
 
 ## Getting started
 
@@ -73,9 +71,9 @@ server and in the browser, but probably not what all your visitors read. See
 `<MintProvider mint={mint}>` makes `mint` available to `useMint()` and
 `useMoneyFormatter()` in every component below it.
 
-The Mint is the context value itself. A Mint is frozen and never changes, so
+The Mint is the context value itself, and React compares it by identity, so
 re-rendering the provider with the same Mint doesn't re-render the components
-that read it. Create the Mint once: at module level in a single-locale app,
+that read it. A Mint is frozen, so they miss nothing. Create the Mint once: at module level in a single-locale app,
 or once per locale (see [Frameworks](#frameworks)). A new Mint on every render
 would re-render every component that reads it.
 
@@ -83,7 +81,9 @@ Providers nest, and a component gets the nearest one. Money remembers the Mint
 that made it, so Money from an inner and an outer Mint can be combined only if
 the two Mints agree on `roundingMode`, `divisionPrecision` and
 `defaultLocale`; otherwise `add()`, `subtract()` and `ratio()` throw
-`MintMismatchError`.
+`MintMismatchError`. A formatter from `useMoneyFormatter()` formats any Money
+with its provider's Mint, so inside an `fr` provider it shows Money from
+`us` in French; `MoneyText` and `format()` show it as `us` would.
 
 ```tsx
 import { Mint, EUR, USD } from '@bloombug/money';
@@ -110,7 +110,8 @@ renderToString(app); // => '<i>en-US</i><i>fr-FR</i>'
 us.Money('1', 'EUR').add(fr.Money('1', 'EUR')); // throws MintMismatchError
 ```
 
-`mint` must be a Mint; anything else throws `TypeError`.
+`mint` must have a Mint's `Money()` and `formatter()` methods; anything else
+throws `TypeError`.
 
 ## useMint
 
@@ -153,7 +154,8 @@ Outside a `MintProvider` it throws an `Error`:
 ## useMoneyFormatter
 
 `useMoneyFormatter(locales?, options?)` returns a function that formats Money
-exactly like `money.format(locales, options)`. It's the Mint's
+like `money.format(locales, options)`, but with the provider's Mint. It's the
+Mint's
 [`formatter()`](https://macdonaldr93.github.io/bloombug-money/#/?id=formatting-many-amounts),
 which checks the locales and options once rather than on every call, so use
 it for lists and tables:
@@ -188,12 +190,14 @@ Leave `locales` out to use the Mint's `defaultLocale`. A locale tag Intl
 rejects throws `RangeError` while rendering, and options in the place of
 `locales` throw `TypeError`, as they do for `format()`.
 
-Components that ask for the same locales and options share one formatter, so
-calling `useMoneyFormatter()` in every row of a list is cheap, and it returns
-the same function from one render to the next, which makes it safe in effect
-and memo dependencies. Options are compared by value: an inline
-`{ currencyDisplay: 'code' }`, new on every render, still finds the shared
-formatter. Each Mint keeps the 100 it used most recently.
+Components under the same Mint that ask for the same locales and options
+share one formatter, so a `useMoneyFormatter()` in every row of a list makes
+one formatter, not one per row (see [Performance](#performance)). Options are
+compared by value: an inline `{ currencyDisplay: 'code' }`, new on every
+render, still finds the shared formatter. Each Mint keeps the 100 formatters
+it used most recently, so the function stays the same from one render to the
+next unless an app uses more than 100 settings at once. Locales passed as
+`Intl.Locale` objects aren't shared: each call makes its own formatter.
 
 ## MoneyText
 
@@ -260,7 +264,9 @@ the page again on the client.
 Mint's `defaultLocale`. So server and browser format alike as long as they
 build the Mint with the same settings. To show each visitor their own locale,
 choose it on the server, from the `Accept-Language` header or the user's
-settings, and pass it to the browser with the page. Don't read
+settings, and pass it to the browser with the page. Pick it from the locales
+you support rather than passing the header through: it's input from the
+visitor, and each new tag builds its own `Intl.NumberFormat`. Don't read
 `navigator.language` while rendering: the server has no such value, so the
 first render in the browser would differ from the server's.
 
@@ -314,7 +320,7 @@ creates the Mint and the provider:
 // app/providers.tsx
 'use client';
 
-import { useState, type ReactNode } from 'react';
+import { useMemo, type ReactNode } from 'react';
 import { MintProvider } from '@bloombug/react-money';
 import { createMint } from '@/lib/money';
 
@@ -325,7 +331,7 @@ export function Providers({
   locale: string;
   children: ReactNode;
 }) {
-  const [mint] = useState(() => createMint(locale));
+  const mint = useMemo(() => createMint(locale), [locale]);
   return <MintProvider mint={mint}>{children}</MintProvider>;
 }
 ```
@@ -461,32 +467,36 @@ render(ui).container.textContent === price.format(); // => true
 
 ## Performance
 
-Times to render a list of 1,000 prices, from `npm run bench` on Node 24 with
-React 19's production build. Client times are in jsdom, which is slower than
-a browser, so compare them with each other.
+Times to render a list of 1,000 prices, from
+`NODE_ENV=production npm run bench` with React 19 on Node 24 and an Apple M5
+Pro: the mean of each row, for some of the bench's rows. Client times are in
+jsdom, which is slower than a browser, so compare them with each other.
 
-| Each price rendered with                | Server | Mount  | Re-render |
-| --------------------------------------- | ------ | ------ | --------- |
-| A precomputed string (React's own cost) | 0.1 ms | 1.5 ms | 0.1 ms    |
-| One `useMoneyFormatter()` for the list  | 0.3 ms | 1.7 ms | 0.3 ms    |
-| `money.format()`                        | 0.4 ms | 1.8 ms | 0.4 ms    |
-| `useMoneyFormatter()` in each row       | 0.5 ms | 2.0 ms | 0.5 ms    |
-| `<MoneyText>`                           | 0.6 ms | 3.2 ms | 0.7 ms    |
-| `<MoneyText>` with inline `options`     | 0.8 ms | 3.5 ms | 0.9 ms    |
+| Row                         | Each price rendered with                     | Server | Mount  | Re-render |
+| --------------------------- | -------------------------------------------- | ------ | ------ | --------- |
+| strings (React only)        | A precomputed string: React's own cost       | 0.1 ms | 1.5 ms | 0.1 ms    |
+| useMoneyFormatter() once    | One `useMoneyFormatter()` for the list       | 0.3 ms | 1.7 ms | 0.3 ms    |
+| money.format()              | `money.format()` in the list's render        | 0.4 ms | 1.8 ms | 0.4 ms    |
+| useMoneyFormatter() per row | `useMoneyFormatter()` in each row            | 0.5 ms | 2.0 ms | 0.6 ms    |
+| MoneyText                   | `<MoneyText money={money} />`                | 0.6 ms | 3.3 ms | 0.7 ms    |
+| MoneyText with options      | `<MoneyText>` with new `options` each render | 0.8 ms | 3.7 ms | 0.9 ms    |
 
-Formatting is a small part of each render; most of the time is React's. See
-[bench/README.md](../bench/README.md) to run them yourself.
+On the server most of the time is formatting; on mount, React's own work is.
+A `useMoneyFormatter()` in each row costs 0.2 ms more than one for the list.
+See [bench/README.md](../bench/README.md) to run them yourself.
 
 ## Errors
 
-| Thrown by               | Error        | When                                                      |
-| ----------------------- | ------------ | --------------------------------------------------------- |
-| `MintProvider`          | `TypeError`  | `mint` isn't a Mint.                                      |
-| `useMint()`             | `Error`      | It's called outside a `MintProvider`.                     |
-| `useMoneyFormatter()`   | `RangeError` | A locale tag or option `Intl` rejects.                    |
-| `useMoneyFormatter()`   | `TypeError`  | Options passed in the place of `locales`.                 |
-| `MoneyText`             | `TypeError`  | `money` isn't Money, such as a `MoneyV2` object.          |
-| `MoneyText`, formatters | `RangeError` | A locale tag or option `Intl` rejects, as for `format()`. |
+| Thrown by                          | Error                      | When                                                                                               |
+| ---------------------------------- | -------------------------- | -------------------------------------------------------------------------------------------------- |
+| `MintProvider`                     | `TypeError`                | `mint` isn't a Mint.                                                                               |
+| `useMint()`                        | `Error`                    | It's called outside a `MintProvider`.                                                              |
+| `useMoneyFormatter()`, `MoneyText` | `RangeError`               | A locale tag or option `Intl` rejects, as for `format()`.                                          |
+| `useMoneyFormatter()`, `MoneyText` | `InvalidRoundingModeError` | An unknown `roundingMode` option.                                                                  |
+| `useMoneyFormatter()`              | `TypeError`                | Options passed in the place of `locales`.                                                          |
+| `useMoneyFormatter()`              | `Error`                    | It's called outside a `MintProvider`.                                                              |
+| Its formatter                      | `TypeError`                | It's called with anything but Money.                                                               |
+| `MoneyText`                        | `TypeError`                | `money` isn't Money, such as a `MoneyV2` object, or is Money from another copy of @bloombug/money. |
 
 Errors from @bloombug/money, such as `MissingCurrencyError` from `Money()`,
 come through unchanged; see
@@ -501,5 +511,8 @@ thrown while rendering, so an error boundary above the component catches them.
 - The provider and hooks are in a separate file that starts with
   `'use client'`; the entry point itself is server-safe.
 - `sideEffects: false`, so bundlers drop what you don't import.
-- A Mint from another copy of @bloombug/money, as `npm link` or a workspace
-  can give you, is accepted.
+- `MintProvider`, `useMint()` and `useMoneyFormatter()` accept a Mint from
+  another copy of @bloombug/money, as `npm link` or a workspace can give you.
+  `MoneyText` doesn't: Money keeps its state private to its own copy, so it
+  throws `TypeError`. Run `npm ls @bloombug/money` to find the copies and
+  `npm dedupe` to merge them.
