@@ -1,0 +1,61 @@
+# Contributing
+
+Thanks for helping out. Bug reports and pull requests are welcome on
+[GitHub](https://github.com/macdonaldr93/bloombug-react-money).
+
+## Setup
+
+You need Node 22.22.2 or later (24.15 or later on Node 24) and the npm that
+comes with it: some dev tools need it, and the committed `.npmrc` sets
+`engine-strict`, so `npm ci` fails on older versions. The published package
+itself runs on Node 22.12 and later.
+
+```sh
+npm ci
+```
+
+The committed `.npmrc` turns off dependency install scripts and saves exact
+versions; nothing in the toolchain needs an install script.
+
+## Checks
+
+```sh
+npm test            # vitest, including the code samples in the docs
+npm run lint        # eslint and prettier (`npm run format` fixes formatting)
+npm run typecheck
+npm run build
+npm run size        # bundle size limits
+npm run test:dist   # build, then check dist: exports, 'use client', Server Components
+npm run test:types  # type tests
+```
+
+Please add a test for any bug fix or new behaviour.
+
+Code samples fenced as `js`, `ts`, `jsx` or `tsx` in the README and `docs/`
+run as tests. Fence a sample as `tsx no-run` only when it needs something the
+tests don't have, like a framework's router.
+
+## React versions
+
+The lockfile has React 19. CI also runs the tests against React 18; to do
+the same locally:
+
+```sh
+npm install --no-save react@18.3.1 react-dom@18.3.1 @types/react@18.3.32 @types/react-dom@18.3.7
+npm run typecheck && npm test && npm run test:types
+npm ci              # back to the lockfile
+```
+
+The versions in the `react` job of `.github/workflows/main.yml` are exact;
+update them when you update the lockfile.
+
+## Dependencies
+
+New dependency versions must have been on npm for at least 7 days, including
+the ones they pull in. Dependabot waits 7 days; by hand, resolve with a
+cutoff, such as `npm install --before=2026-12-10`.
+
+## Commits
+
+Use one-line [conventional commits](https://www.conventionalcommits.org/),
+e.g. `fix(MoneyText): pass the ref to the span`.
