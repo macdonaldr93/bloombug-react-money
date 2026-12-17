@@ -38,4 +38,19 @@ describe('formatterFor()', () => {
       formatterFor(mint, undefined, {})
     );
   });
+
+  it("doesn't share formatters for locales it can't key by value", () => {
+    const mint = createMint();
+    const money = mint.Money('1234.5', 'CAD');
+    // Types forbid Intl.Locale, but JavaScript callers can pass it, and
+    // format() accepts it. JSON turns every one into {}.
+    const locale = (tag: string) => new Intl.Locale(tag) as unknown as string;
+
+    expect(formatterFor(mint, locale('fr-CA'), undefined)(money)).toMatch(
+      /234,50/
+    );
+    expect(formatterFor(mint, locale('en-CA'), undefined)(money)).toBe(
+      '$1,234.50'
+    );
+  });
 });
