@@ -48,6 +48,13 @@ export default defineConfig(
     languageOptions: { globals: globals.node },
   },
   {
+    // CommonJS on purpose: it requires the CommonJS build.
+    files: ['test/**/*.cjs'],
+    extends: [tseslint.configs.disableTypeChecked],
+    languageOptions: { sourceType: 'commonjs', globals: globals.node },
+    rules: { '@typescript-eslint/no-require-imports': 'off' },
+  },
+  {
     // The examples have no tsconfig of their own, so they get syntax-only linting.
     files: ['examples/**/*.js'],
     extends: [tseslint.configs.disableTypeChecked],

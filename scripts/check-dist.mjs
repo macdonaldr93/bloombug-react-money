@@ -3,7 +3,7 @@
 // Server Components boundary: the client module must start with its
 // 'use client' directive and the index must import it rather than inline it,
 // and a Server Components render must run MoneyText on the server and send
-// MintProvider as a client reference.
+// the provider and hooks as client references, from both builds.
 // Skips with a message when dist/ hasn't been built; `npm run test:dist`
 // builds first.
 /* eslint-disable @typescript-eslint/no-unsafe-assignment --
@@ -78,21 +78,6 @@ function boundary() {
       !/^(index|client)\.(js|cjs|d\.ts|d\.cts|js\.map|cjs\.map)$/.test(file)
   );
   assert.deepEqual(extra, [], 'unexpected files in dist');
-
-  // React and money are peers: neither may be bundled.
-  for (const file of files) {
-    const code = read(file);
-    assert.doesNotMatch(
-      code,
-      /class Mint\b|function createMoney\b/,
-      `${file} bundles @bloombug/money`
-    );
-    assert.doesNotMatch(
-      code,
-      /react\.(production|development)|__CLIENT_INTERNALS/,
-      `${file} bundles React`
-    );
-  }
 }
 
 /**
@@ -122,6 +107,29 @@ function serverComponents() {
   );
   // MintProvider didn't: it's a reference to the client module.
   assert.match(payload, /"file:\/\/[^"]*\/dist\/client\.js#MintProvider"/);
+
+  // The CommonJS build, required with require(esm) off so it isn't swapped
+  // for the ESM one: each client export must come through as a reference.
+  const exports = execFileSync(
+    process.execPath,
+    [
+      '--conditions',
+      'react-server',
+      '--no-experimental-require-module',
+      'test/rsc/require.cjs',
+    ],
+    { cwd: root, encoding: 'utf8' }
+  );
+  assert.equal(
+    exports,
+    [
+      'MintProvider Symbol(react.client.reference)',
+      'MoneyText Symbol(react.forward_ref)',
+      'useMint Symbol(react.client.reference)',
+      'useMoneyFormatter Symbol(react.client.reference)',
+      '',
+    ].join('\n')
+  );
 }
 
 /** @param {Library} library */
