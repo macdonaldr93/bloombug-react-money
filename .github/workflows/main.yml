@@ -34,7 +34,7 @@ jobs:
       - run: npm run check:package
       - name: Run the getting-started example against the build
         working-directory: examples/getting-started
-        run: npm install --no-audit --no-fund --ignore-scripts && node main.js
+        run: npm ci --no-audit --no-fund --ignore-scripts && node main.js
       - run: npm run size
 
   react:
@@ -57,7 +57,9 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 22
+          # npm 11, which enforces min-release-age in .npmrc on what this
+          # step resolves: npm 10, Node 22's, ignores it.
+          node-version: 24
           cache: npm
       - run: npm ci --ignore-scripts
       - name: Install React ${{ matrix.react }}

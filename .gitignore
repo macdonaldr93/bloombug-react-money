@@ -27,7 +27,6 @@ coverage/
 
 # Examples
 examples/**/node_modules/
-examples/**/package-lock.json
 
 # OS and editors
 .DS_Store

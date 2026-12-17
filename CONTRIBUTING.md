@@ -52,8 +52,8 @@ update them when you update the lockfile.
 ## Dependencies
 
 New dependency versions must have been on npm for at least 7 days, including
-the ones they pull in. Dependabot waits 7 days; by hand, resolve with a
-cutoff, such as `npm install --before=2026-12-10`.
+the ones they pull in. Dependabot waits 7 days, and `min-release-age` in
+`.npmrc` makes npm 11 resolve nothing newer.
 
 ## Commits
 
