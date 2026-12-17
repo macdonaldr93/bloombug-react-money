@@ -17,7 +17,7 @@ published.
   so `Money(1999)` is $1,999.00, not $19.99. Check every amount as you replace
   `formatMoney()` calls and the `amount` prop of `MoneyText`; use
   `fromMinor()` for minor units.
-- @bloombug/money is a peer dependency (`^5.0.0`) and is no longer
+- @bloombug/money is a peer dependency (`^5.1.0`) and is no longer
   re-exported: import `Mint`, currencies, errors and types from it directly.
 - `useMint()` returns the Mint itself instead of `{ mint }`.
 - `useMint()` throws outside a `MintProvider` instead of returning a default
