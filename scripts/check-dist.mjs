@@ -1,0 +1,109 @@
+// Checks the build through the package's own exports map: imports the ESM
+// entry, requires the CommonJS entry, and renders with each. Then checks the
+// Server Components boundary: the client module must start with its
+// 'use client' directive and the index must import it rather than inline it.
+// Skips with a message when dist/ hasn't been built; `npm run test:dist`
+// builds first.
+/* eslint-disable @typescript-eslint/no-unsafe-assignment --
+   JSON.parse(), import() and require() return any; the JSDoc casts type them. */
+import assert from 'node:assert/strict';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
+import { createElement } from 'react';
+import { renderToString } from 'react-dom/server';
+import { Mint, USD } from '@bloombug/money';
+
+/** @typedef {typeof import('../src/index.ts')} Library */
+
+const root = fileURLToPath(new URL('..', import.meta.url));
+const dist = `${root}dist/`;
+const pkg = /** @type {{ name: string }} */ (
+  JSON.parse(readFileSync(`${root}package.json`, 'utf8'))
+);
+const files = ['index.js', 'index.cjs', 'client.js', 'client.cjs'];
+const missing = files.filter((file) => !existsSync(`${dist}${file}`));
+
+if (missing.length > 0) {
+  console.log(
+    `Skipping the dist check: ${missing.join(', ')} not built. Run \`npm run test:dist\`.`
+  );
+} else {
+  boundary();
+  console.log("'use client' is on the client module only");
+
+  // Loaded by package name, so the exports map is what resolves each entry.
+  const esm = /** @type {Library} */ (await import(pkg.name));
+  smoke(esm);
+  console.log('ESM build OK');
+
+  const cjs = /** @type {Library} */ (createRequire(import.meta.url)(pkg.name));
+  smoke(cjs);
+  console.log('require() OK');
+}
+
+/** The directive layout that Server Components bundlers rely on. */
+function boundary() {
+  const read = (/** @type {string} */ file) =>
+    readFileSync(`${dist}${file}`, 'utf8');
+  const prologue = (/** @type {string} */ code) =>
+    /^(?:\s*(['"])use [a-z]+\1;?)*/.exec(code)?.[0] ?? '';
+  const directive = /(['"])use client\1/;
+
+  for (const file of ['client.js', 'client.cjs']) {
+    assert.match(prologue(read(file)), directive, `${file} lost 'use client'`);
+  }
+  for (const file of ['index.js', 'index.cjs']) {
+    const code = read(file);
+    assert.doesNotMatch(code, directive, `${file} must stay server-safe`);
+    assert.doesNotMatch(
+      code,
+      /createContext|useContext/,
+      `${file} inlined client code`
+    );
+  }
+  assert.match(read('index.js'), /from "\.\/client\.js"/);
+  assert.match(read('index.cjs'), /require\("\.\/client\.cjs"\)/);
+
+  // Only the four entry files and their maps and types: no shared chunks that
+  // could carry client code out from under the directive.
+  const extra = readdirSync(dist).filter(
+    (file) =>
+      !/^(index|client)\.(js|cjs|d\.ts|d\.cts|js\.map|cjs\.map)$/.test(file)
+  );
+  assert.deepEqual(extra, [], 'unexpected files in dist');
+
+  // React and money are peers: neither may be bundled.
+  for (const file of files) {
+    const code = read(file);
+    assert.doesNotMatch(
+      code,
+      /class Mint\b|function createMoney\b/,
+      `${file} bundles @bloombug/money`
+    );
+    assert.doesNotMatch(
+      code,
+      /react\.(production|development)|__CLIENT_INTERNALS/,
+      `${file} bundles React`
+    );
+  }
+}
+
+/** @param {Library} library */
+function smoke({ MintProvider, MoneyText, useMint, useMoneyFormatter }) {
+  const mint = new Mint({ currencies: { USD }, defaultCurrency: USD });
+  function Price() {
+    const { Money } = useMint();
+    const format = useMoneyFormatter();
+    return createElement(
+      'p',
+      null,
+      format(Money('1234.5')),
+      createElement(MoneyText, { money: Money('5'), id: 'm' })
+    );
+  }
+  const html = renderToString(
+    createElement(MintProvider, { mint }, createElement(Price))
+  );
+  assert.equal(html, '<p>$1,234.50<span id="m">$5.00</span></p>');
+}
