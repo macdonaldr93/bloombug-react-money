@@ -63,5 +63,6 @@ with a `useMoneyFormatter()` in every row, against 0.4 ms calling
 
 - [Guide and API](./docs/README.md)
 - [Upgrading from v4](./docs/MIGRATING-v5.md)
-- [@bloombug/money](https://macdonaldr93.github.io/bloombug-money/)
+- [@bloombug/money](https://macdonaldr93.github.io/bloombug-money/), and its
+  [React page](https://macdonaldr93.github.io/bloombug-money/#/REACT)
 - [Examples](./examples)
