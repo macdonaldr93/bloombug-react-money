@@ -65,12 +65,12 @@
     "bench": "npm run build && vitest bench --run --config vitest.bench.config.ts"
   },
   "peerDependencies": {
-    "@bloombug/money": "^5.0.0",
+    "@bloombug/money": "^5.1.0",
     "react": "^18.3.0 || ^19.0.0"
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "0.18.5",
-    "@bloombug/money": "5.0.1",
+    "@bloombug/money": "5.1.0",
     "@eslint/js": "10.0.1",
     "@size-limit/preset-small-lib": "14.3.0",
     "@stylistic/eslint-plugin": "6.1.0",
@@ -124,7 +124,7 @@
         "react-dom",
         "@bloombug/money"
       ],
-      "limit": "800 B"
+      "limit": "550 B"
     },
     {
       "name": "CommonJS",
@@ -134,7 +134,7 @@
         "react-dom",
         "@bloombug/money"
       ],
-      "limit": "1.2 kB"
+      "limit": "1 kB"
     }
   ],
   "publishConfig": {
