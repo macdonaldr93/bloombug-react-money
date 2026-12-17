@@ -7,11 +7,11 @@ React components and hooks for
 npm install @bloombug/react-money @bloombug/money
 ```
 
-Works with React 18.3 or 19 and @bloombug/money 5, in the browsers and
+Works with React 18.3 or 19 and @bloombug/money 5.1 or later, in the browsers and
 Node versions @bloombug/money supports (Node 22.12 or later). Upgrading from
 v4? Read the [migration guide](MIGRATING-v5.md).
 
-The package is small: everything together is about 700 B minified and
+The package is small: everything together is about 500 B minified and
 brotlied, on top of React and @bloombug/money, which are peer dependencies.
 
 ## Concepts
@@ -190,14 +190,14 @@ Leave `locales` out to use the Mint's `defaultLocale`. A locale tag Intl
 rejects throws `RangeError` while rendering, and options in the place of
 `locales` throw `TypeError`, as they do for `format()`.
 
-Components under the same Mint that ask for the same locales and options
-share one formatter, so a `useMoneyFormatter()` in every row of a list makes
-one formatter, not one per row (see [Performance](#performance)). Options are
-compared by value: an inline `{ currencyDisplay: 'code' }`, new on every
-render, still finds the shared formatter. Each Mint keeps the 100 formatters
-it used most recently, so the function stays the same from one render to the
-next unless an app uses more than 100 settings at once. Locales passed as
-`Intl.Locale` objects aren't shared: each call makes its own formatter.
+`formatter()` returns the same function for equal locales and option values
+on the same Mint, so components that ask for the same settings share one, and
+a `useMoneyFormatter()` in every row of a list is cheap (see
+[Performance](#performance)). Options are compared by value: an inline
+`{ currencyDisplay: 'code' }`, new on every render, still gets the same
+function, so it's safe in effect and memo dependencies. Each Mint keeps its 64
+most recently used formatters; see
+[Formatting many amounts](https://macdonaldr93.github.io/bloombug-money/#/?id=formatting-many-amounts).
 
 ## MoneyText
 
@@ -468,22 +468,22 @@ render(ui).container.textContent === price.format(); // => true
 ## Performance
 
 Times to render a list of 1,000 prices, from
-`NODE_ENV=production npm run bench` with React 19 and @bloombug/money 5.0.1 on
+`NODE_ENV=production npm run bench` with React 19 and @bloombug/money 5.1.0 on
 Node 24 and an Apple M5 Pro: the mean of each row, for some of the bench's
 rows. Client times are in jsdom, which is slower than a browser, so compare
 them with each other.
 
 | Row                         | Each price rendered with                     | Server | Mount  | Re-render |
 | --------------------------- | -------------------------------------------- | ------ | ------ | --------- |
-| strings (React only)        | A precomputed string: React's own cost       | 0.1 ms | 1.5 ms | 0.1 ms    |
+| strings (React only)        | A precomputed string: React's own cost       | 0.1 ms | 1.4 ms | 0.1 ms    |
 | useMoneyFormatter() once    | One `useMoneyFormatter()` for the list       | 0.3 ms | 1.7 ms | 0.3 ms    |
 | money.format()              | `money.format()` in the list's render        | 0.4 ms | 1.8 ms | 0.4 ms    |
-| useMoneyFormatter() per row | `useMoneyFormatter()` in each row            | 0.5 ms | 2.1 ms | 0.6 ms    |
-| MoneyText                   | `<MoneyText money={money} />`                | 0.6 ms | 3.4 ms | 0.7 ms    |
-| MoneyText with options      | `<MoneyText>` with new `options` each render | 0.5 ms | 3.3 ms | 0.6 ms    |
+| useMoneyFormatter() per row | `useMoneyFormatter()` in each row            | 0.7 ms | 2.2 ms | 0.7 ms    |
+| MoneyText                   | `<MoneyText money={money} />`                | 0.6 ms | 3.2 ms | 0.7 ms    |
+| MoneyText with options      | `<MoneyText>` with new `options` each render | 0.5 ms | 3.1 ms | 0.6 ms    |
 
 On the server most of the time is formatting; on mount, React's own work is.
-A `useMoneyFormatter()` in each row costs 0.2 ms more than one for the list.
+A `useMoneyFormatter()` in each row costs 0.4 ms more than one for the list.
 See [bench/README.md](../bench/README.md) to run them yourself.
 
 ## Errors
@@ -506,7 +506,7 @@ thrown while rendering, so an error boundary above the component catches them.
 
 ## Packaging
 
-- Peer dependencies: `react` 18.3 or later (18 or 19) and `@bloombug/money` 5. There are no other dependencies.
+- Peer dependencies: `react` 18.3 or later (18 or 19) and `@bloombug/money` 5.1 or later. There are no other dependencies.
 - ESM (`dist/index.js`) and CommonJS (`dist/index.cjs`), with types for both,
   through `exports`. Deep imports into `dist` aren't supported.
 - The provider and hooks are in a separate file that starts with
