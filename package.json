@@ -1,30 +1,71 @@
 {
+  "name": "@bloombug/react-money",
   "version": "4.2.0",
+  "description": "React components and hooks for @bloombug/money",
+  "keywords": [
+    "money",
+    "currency",
+    "react",
+    "react-hooks",
+    "server-components",
+    "format",
+    "typescript"
+  ],
+  "homepage": "https://github.com/macdonaldr93/bloombug-react-money#readme",
+  "bugs": "https://github.com/macdonaldr93/bloombug-react-money/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/macdonaldr93/bloombug-react-money.git"
+  },
+  "author": "Ryan Macdonald <hi@ryanmacdonald.ca>",
   "license": "MIT",
-  "main": "dist/index.js",
-  "typings": "dist/index.d.ts",
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "module-sync": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "module": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    },
+    "./package.json": "./package.json"
+  },
+  "sideEffects": false,
   "files": [
     "dist"
   ],
   "engines": {
-    "node": "^12.0.0 || ^14.0.0 || >=16.0.0"
+    "node": ">=22.12"
   },
   "scripts": {
-    "start": "tsdx watch",
-    "build": "tsdx build",
-    "test": "tsdx test --passWithNoTests",
-    "lint": "tsdx lint",
-    "prepare": "tsdx build",
+    "build": "tsup",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:types": "vitest run --typecheck.only",
+    "test:dist": "npm run build && node scripts/check-dist.mjs",
+    "lint": "eslint . && prettier --check src test scripts bench examples .github \"docs/*.md\" \"*.{json,md,mjs,ts}\"",
+    "format": "prettier --write src test scripts bench examples .github \"docs/*.md\" \"*.{json,md,mjs,ts}\"",
+    "typecheck": "tsc",
     "size": "size-limit",
-    "analyze": "size-limit --why"
+    "check:package": "publint --pack npm && attw --pack . --profile node16"
   },
   "peerDependencies": {
-    "react": ">=16"
-  },
-  "husky": {
-    "hooks": {
-      "pre-commit": "tsdx lint"
-    }
+    "@bloombug/money": "^5.0.0",
+    "react": "^18.3.0 || ^19.0.0"
   },
   "prettier": {
     "printWidth": 80,
@@ -32,42 +73,37 @@
     "singleQuote": true,
     "trailingComma": "es5"
   },
-  "name": "@bloombug/react-money",
-  "author": "Ryan Macdonald",
-  "module": "dist/react-money.esm.js",
-  "size-limit": [
-    {
-      "path": "dist/react-money.cjs.production.min.js",
-      "limit": "15 KB"
-    },
-    {
-      "path": "dist/react-money.esm.js",
-      "limit": "15 KB"
-    }
-  ],
-  "jest": {
-    "setupFilesAfterEnv": [
-      "./src/test/setup.ts"
-    ]
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
   },
   "devDependencies": {
-    "@babel/core": "^7.16.5",
-    "@bloombug/jest-money": "^2.0.0",
-    "@size-limit/preset-small-lib": "^7.0.5",
-    "@types/react": "^17.0.38",
-    "@types/react-dom": "^17.0.11",
-    "babel-jest": "^27.4.6",
-    "babel-loader": "^8.2.3",
-    "husky": "^7.0.4",
-    "react": "^17.0.2",
-    "react-dom": "^17.0.2",
-    "react-is": "^17.0.2",
-    "size-limit": "^7.0.5",
-    "tsdx": "^0.14.1",
-    "tslib": "^2.3.1",
-    "typescript": "^4.5.4"
-  },
-  "dependencies": {
-    "@bloombug/money": "^4"
+    "@arethetypeswrong/cli": "0.18.5",
+    "@bloombug/money": "5.0.0",
+    "@eslint/js": "10.0.1",
+    "@size-limit/preset-small-lib": "14.3.0",
+    "@stylistic/eslint-plugin": "6.1.0",
+    "@testing-library/dom": "10.4.2",
+    "@testing-library/react": "16.3.3",
+    "@types/node": "22.20.7",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "@vitest/coverage-v8": "5.1.2",
+    "@vitest/eslint-plugin": "1.6.28",
+    "eslint": "10.16.0",
+    "eslint-config-prettier": "10.2.0",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "globals": "17.15.0",
+    "jsdom": "31.0.1",
+    "prettier": "3.10.2",
+    "publint": "0.3.25",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-server-dom-webpack": "19.3.1",
+    "size-limit": "14.3.0",
+    "tsup": "9.0.0",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.75.0",
+    "vitest": "5.1.2"
   }
 }
