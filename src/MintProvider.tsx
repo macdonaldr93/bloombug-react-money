@@ -1,4 +1,4 @@
-import { Mint } from '@bloombug/money';
+import type { Mint } from '@bloombug/money';
 import { createContext, type ReactNode } from 'react';
 
 /**
@@ -20,12 +20,21 @@ export interface MintProviderProps {
  * never re-renders consumers. Providers nest; the nearest one wins.
  */
 export function MintProvider({ mint, children }: MintProviderProps) {
-  // Checked as unknown: JavaScript callers can pass anything here.
-  const value: unknown = mint;
-  if (!(value instanceof Mint)) {
+  if (!isMint(mint)) {
     throw new TypeError(
       '<MintProvider> needs a Mint from @bloombug/money as its mint prop'
     );
   }
   return <MintContext.Provider value={mint}>{children}</MintContext.Provider>;
+}
+
+/**
+ * True for an object with a Mint's methods. Not instanceof: npm link,
+ * workspaces and pnpm can load a second copy of @bloombug/money, whose Mints
+ * work here but aren't instances of this copy's class.
+ */
+function isMint(value: unknown): boolean {
+  if (typeof value !== 'object' || value === null) return false;
+  const { Money, formatter } = value as Partial<Mint>;
+  return typeof Money === 'function' && typeof formatter === 'function';
 }

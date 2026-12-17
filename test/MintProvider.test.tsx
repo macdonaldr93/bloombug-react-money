@@ -75,6 +75,22 @@ describe('<MintProvider>', () => {
     renderStrict(<MintProvider mint={createMint()} />);
   });
 
+  it('accepts a Mint from another copy of @bloombug/money', () => {
+    // npm link, workspaces and pnpm can load two copies, so a Mint may not be
+    // an instance of this copy's class. Its methods are bound, so it works.
+    // eslint-disable-next-line @typescript-eslint/no-misused-spread, @typescript-eslint/no-unsafe-class-instance-assignment -- a stand-in for that copy's Mint
+    const other = { ...createMint() } as Mint;
+    let seen: Mint | undefined;
+
+    renderStrict(
+      <MintProvider mint={other}>
+        <Seen onMint={(m) => (seen = m)} />
+      </MintProvider>
+    );
+
+    expect(seen).toBe(other);
+  });
+
   it('throws a TypeError for anything but a Mint', () => {
     quietErrors();
 
