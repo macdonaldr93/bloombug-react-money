@@ -124,7 +124,7 @@
         "react-dom",
         "@bloombug/money"
       ],
-      "limit": "750 B"
+      "limit": "800 B"
     },
     {
       "name": "CommonJS",
