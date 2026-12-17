@@ -41,9 +41,6 @@ published.
   server, and the provider and hooks are marked `'use client'`.
 - React 19 types: v4's used `ReactChild`, which React 19 removed.
 - `exports`, with ESM and CommonJS types for both, and `sideEffects: false`.
-- `MintProvider` and the hooks accept a Mint from another copy of
-  @bloombug/money, as `npm link` or a workspace can give you. `MoneyText`
-  still needs Money from the copy this package resolves.
 - React DevTools show `MintContext` and `MoneyText` by name.
 
 ### Changed

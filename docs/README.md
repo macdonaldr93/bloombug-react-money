@@ -11,7 +11,7 @@ Works with React 18.3 or 19 and @bloombug/money 5, in the browsers and
 Node versions @bloombug/money supports (Node 22.12 or later). Upgrading from
 v4? Read the [migration guide](MIGRATING-v5.md).
 
-The package is small: everything together is about 750 B minified and
+The package is small: everything together is about 700 B minified and
 brotlied, on top of React and @bloombug/money, which are peer dependencies.
 
 ## Concepts
@@ -110,8 +110,8 @@ renderToString(app); // => '<i>en-US</i><i>fr-FR</i>'
 us.Money('1', 'EUR').add(fr.Money('1', 'EUR')); // throws MintMismatchError
 ```
 
-`mint` must have a Mint's `Money()` and `formatter()` methods; anything else
-throws `TypeError`.
+`mint` must be a Mint from the copy of @bloombug/money this package uses;
+anything else throws `TypeError`. See [Packaging](#packaging).
 
 ## useMint
 
@@ -488,16 +488,16 @@ See [bench/README.md](../bench/README.md) to run them yourself.
 
 ## Errors
 
-| Thrown by                          | Error                      | When                                                                                               |
-| ---------------------------------- | -------------------------- | -------------------------------------------------------------------------------------------------- |
-| `MintProvider`                     | `TypeError`                | `mint` isn't a Mint.                                                                               |
-| `useMint()`                        | `Error`                    | It's called outside a `MintProvider`.                                                              |
-| `useMoneyFormatter()`, `MoneyText` | `RangeError`               | A locale tag or option `Intl` rejects, as for `format()`.                                          |
-| `useMoneyFormatter()`, `MoneyText` | `InvalidRoundingModeError` | An unknown `roundingMode` option.                                                                  |
-| `useMoneyFormatter()`              | `TypeError`                | Options passed in the place of `locales`.                                                          |
-| `useMoneyFormatter()`              | `Error`                    | It's called outside a `MintProvider`.                                                              |
-| Its formatter                      | `TypeError`                | It's called with anything but Money.                                                               |
-| `MoneyText`                        | `TypeError`                | `money` isn't Money, such as a `MoneyV2` object, or is Money from another copy of @bloombug/money. |
+| Thrown by                          | Error                      | When                                                                                         |
+| ---------------------------------- | -------------------------- | -------------------------------------------------------------------------------------------- |
+| `MintProvider`                     | `TypeError`                | `mint` isn't a Mint, or is from another copy of @bloombug/money.                             |
+| `useMint()`                        | `Error`                    | It's called outside a `MintProvider`.                                                        |
+| `useMoneyFormatter()`, `MoneyText` | `RangeError`               | A locale tag or option `Intl` rejects, as for `format()`.                                    |
+| `useMoneyFormatter()`, `MoneyText` | `InvalidRoundingModeError` | An unknown `roundingMode` option.                                                            |
+| `useMoneyFormatter()`              | `TypeError`                | Options passed in the place of `locales`.                                                    |
+| `useMoneyFormatter()`              | `Error`                    | It's called outside a `MintProvider`.                                                        |
+| Its formatter                      | `TypeError`                | It's called with anything but Money.                                                         |
+| `MoneyText`                        | `TypeError`                | `money` isn't Money, such as a `MoneyV2` object, or is from another copy of @bloombug/money. |
 
 Errors from @bloombug/money, such as `MissingCurrencyError` from `Money()`,
 come through unchanged; see
@@ -512,8 +512,8 @@ thrown while rendering, so an error boundary above the component catches them.
 - The provider and hooks are in a separate file that starts with
   `'use client'`; the entry point itself is server-safe.
 - `sideEffects: false`, so bundlers drop what you don't import.
-- `MintProvider`, `useMint()` and `useMoneyFormatter()` accept a Mint from
-  another copy of @bloombug/money, as `npm link` or a workspace can give you.
-  `MoneyText` doesn't: Money keeps its state private to its own copy, so it
-  throws `TypeError`. Run `npm ls @bloombug/money` to find the copies and
+- An app needs one copy of @bloombug/money. `npm link`, workspaces and pnpm
+  can install a second; then `MintProvider` and `MoneyText` throw `TypeError`
+  for a Mint or Money from the other copy, because Money from two copies
+  can't be combined. Run `npm ls @bloombug/money` to find the copies and
   `npm dedupe` to merge them.
