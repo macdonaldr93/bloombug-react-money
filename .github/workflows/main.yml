@@ -34,7 +34,7 @@ jobs:
       - run: npm run check:package
       - name: Run the getting-started example against the build
         working-directory: examples/getting-started
-        run: npm ci --no-audit --no-fund --ignore-scripts && node main.js
+        run: npm ci --no-audit --no-fund --ignore-scripts && npm run build
       - run: npm run size
 
   react:

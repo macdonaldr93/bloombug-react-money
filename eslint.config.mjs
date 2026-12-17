@@ -8,7 +8,7 @@ import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
 export default defineConfig(
-  { ignores: ['dist', 'coverage', 'docs'] },
+  { ignores: ['**/dist', 'coverage', 'docs'] },
   js.configs.recommended,
   tseslint.configs.strictTypeChecked,
   tseslint.configs.stylisticTypeChecked,
@@ -55,10 +55,14 @@ export default defineConfig(
     rules: { '@typescript-eslint/no-require-imports': 'off' },
   },
   {
-    // The examples have no tsconfig of their own, so they get syntax-only linting.
-    files: ['examples/**/*.js'],
+    // The examples have no tsconfig of their own, so they get syntax-only
+    // linting, and run both in Node and in the browser.
+    files: ['examples/**/*.{js,jsx}'],
     extends: [tseslint.configs.disableTypeChecked],
-    languageOptions: { globals: globals.node },
+    languageOptions: {
+      globals: { ...globals.node, ...globals.browser },
+      parserOptions: { ecmaFeatures: { jsx: true } },
+    },
   },
   {
     files: ['test/**'],
