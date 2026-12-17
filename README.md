@@ -15,7 +15,7 @@ immutable money for JavaScript and TypeScript.
   and the browser format money the same way.
 - **Server Components.** `MoneyText` needs no provider and runs on the
   server; the provider and hooks are marked `'use client'` for you.
-- **Small.** About 750 B minified and brotlied, with React and
+- **Small.** About 700 B minified and brotlied, with React and
   @bloombug/money as peer dependencies.
 
 ```tsx
