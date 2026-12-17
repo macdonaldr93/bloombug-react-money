@@ -44,7 +44,7 @@ export default defineConfig(
     extends: [reactHooks.configs.flat.recommended],
   },
   {
-    files: ['scripts/**/*.mjs', '*.config.*'],
+    files: ['scripts/**/*.mjs', 'test/**/*.mjs', '*.config.*'],
     languageOptions: { globals: globals.node },
   },
   {
