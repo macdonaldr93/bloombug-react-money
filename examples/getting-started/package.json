@@ -7,7 +7,7 @@
     "start": "node main.js"
   },
   "dependencies": {
-    "@bloombug/money": "5.0.0",
+    "@bloombug/money": "5.0.1",
     "@bloombug/react-money": "file:../..",
     "react": "19.3.1",
     "react-dom": "19.3.1"
