@@ -4,12 +4,18 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "start": "node main.js"
+    "dev": "vite",
+    "build": "vite build && vite build --ssr src/server.jsx --outDir dist/server && node prerender.js",
+    "preview": "vite preview"
   },
   "dependencies": {
     "@bloombug/money": "5.0.1",
     "@bloombug/react-money": "file:../..",
     "react": "19.3.1",
     "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "6.3.1",
+    "vite": "8.4.2"
   }
 }
