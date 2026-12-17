@@ -1,12 +1,15 @@
 // Checks the build through the package's own exports map: imports the ESM
 // entry, requires the CommonJS entry, and renders with each. Then checks the
 // Server Components boundary: the client module must start with its
-// 'use client' directive and the index must import it rather than inline it.
+// 'use client' directive and the index must import it rather than inline it,
+// and a Server Components render must run MoneyText on the server and send
+// MintProvider as a client reference.
 // Skips with a message when dist/ hasn't been built; `npm run test:dist`
 // builds first.
 /* eslint-disable @typescript-eslint/no-unsafe-assignment --
    JSON.parse(), import() and require() return any; the JSDoc casts type them. */
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
@@ -31,6 +34,9 @@ if (missing.length > 0) {
 } else {
   boundary();
   console.log("'use client' is on the client module only");
+
+  serverComponents();
+  console.log('Server Components render OK');
 
   // Loaded by package name, so the exports map is what resolves each entry.
   const esm = /** @type {Library} */ (await import(pkg.name));
@@ -87,6 +93,35 @@ function boundary() {
       `${file} bundles React`
     );
   }
+}
+
+/**
+ * Renders the build in a separate Node process under the react-server
+ * condition, the way a Server Components bundler runs server code.
+ */
+function serverComponents() {
+  const payload = execFileSync(
+    process.execPath,
+    [
+      '--conditions',
+      'react-server',
+      '--import',
+      './test/rsc/register.mjs',
+      'test/rsc/render.mjs',
+    ],
+    {
+      cwd: root,
+      encoding: 'utf8',
+      env: { ...process.env, NODE_ENV: 'production' },
+    }
+  );
+  // MoneyText ran on the server: its span and text are in the payload.
+  assert.match(
+    payload,
+    /\["\$","span",null,\{"className":"total","ref":"\$undefined","children":"\$\$1,234\.50"\}\]/
+  );
+  // MintProvider didn't: it's a reference to the client module.
+  assert.match(payload, /"file:\/\/[^"]*\/dist\/client\.js#MintProvider"/);
 }
 
 /** @param {Library} library */
