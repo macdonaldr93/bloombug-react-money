@@ -31,7 +31,8 @@ function MoneyText(
   const value: unknown = money;
   if (!isMoney(value)) {
     throw new TypeError(
-      '<MoneyText> needs Money as its money prop; create it with a Mint'
+      '<MoneyText> needs Money as its money prop, from a Mint of the same ' +
+        'copy of @bloombug/money (see npm ls @bloombug/money)'
     );
   }
   return (
