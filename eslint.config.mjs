@@ -40,7 +40,7 @@ export default defineConfig(
   },
   {
     // The Rules of React, including the React Compiler's checks.
-    files: ['src/**/*.{ts,tsx}', 'test/**/*.tsx', 'bench/**/*.tsx'],
+    files: ['src/**/*.{ts,tsx}', 'test/**/*.tsx', 'bench/**/*.ts'],
     extends: [reactHooks.configs.flat.recommended],
   },
   {

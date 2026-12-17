@@ -37,7 +37,7 @@ describe('public types', () => {
     // @ts-expect-error MoneyText renders its own text
     <MoneyText money={money}>$1.00</MoneyText>;
     // @ts-expect-error v4's amount prop is gone
-    <MoneyText amount={100} />;
+    <MoneyText money={money} amount={100} />;
   });
 
   it('MintProvider needs a Mint', () => {
