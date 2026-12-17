@@ -1,146 +1,61 @@
 # @bloombug/react-money
 
-React components and hooks for [@bloombug/money](https://github.com/macdonaldr93/bloombug-money).
+[![npm](https://img.shields.io/npm/v/@bloombug/react-money)](https://www.npmjs.com/package/@bloombug/react-money)
+[![CI](https://img.shields.io/github/actions/workflow/status/macdonaldr93/bloombug-react-money/main.yml?branch=main&label=CI)](https://github.com/macdonaldr93/bloombug-react-money/actions/workflows/main.yml)
+[![React](https://img.shields.io/npm/dependency-version/@bloombug/react-money/peer/react)](https://react.dev/)
+[![License](https://img.shields.io/npm/l/@bloombug/react-money)](./LICENSE)
+
+React components and hooks for
+[@bloombug/money](https://github.com/macdonaldr93/bloombug-money): exact,
+immutable money for JavaScript and TypeScript.
+
+- **One Mint for your app.** `MintProvider` puts a Mint where every component
+  can reach it, and `useMint()` returns it.
+- **Formatting that hydrates.** The locale lives in the Mint, so the server
+  and the browser format money the same way.
+- **Server Components.** `MoneyText` needs no provider and runs on the
+  server; the provider and hooks are marked `'use client'` for you.
+- **Small.** Under 500 B minified and brotlied, with React and
+  @bloombug/money as peer dependencies.
+
+```tsx
+import { Mint, CAD, USD } from '@bloombug/money';
+import { MintProvider, MoneyText, useMint } from '@bloombug/react-money';
+import { renderToString } from 'react-dom/server';
+
+const mint = new Mint({
+  currencies: { CAD, USD },
+  defaultCurrency: CAD,
+  defaultLocale: 'en-CA',
+});
+
+function Total() {
+  const { Money } = useMint();
+  const total = Money('19.99').add(Money('5.01'));
+  return <MoneyText money={total} className="total" />;
+}
+
+const app = (
+  <MintProvider mint={mint}>
+    <Total />
+  </MintProvider>
+);
+
+renderToString(app); // => '<span class="total">$25.00</span>'
+```
 
 ## Installation
 
 ```shell
-npm install @bloombug/react-money --save
+npm install @bloombug/react-money @bloombug/money
 ```
 
-```shell
-yarn add @bloombug/react-money
-```
-
-### React Native
-
-If you're using React Native, you'll need to polyfill `BigInt`.
-
-```shell
-npm install big-integer --save
-```
-
-```shell
-yarn add big-integer
-```
-
-```js
-// Somewhere at the top of your entry file. For example, ./App.tsx.
-import BigInt from 'big-integer';
-
-if (typeof global.BigInt === 'undefined') {
-  global.BigInt = BigInt;
-}
-```
-
-## Getting started
-
-To start, you must wrap your app or part of your app in your `<MintProvider />`.
-
-```jsx
-import { Mint } from '@bloombug/money';
-import currencies from '@bloombug/money/iso-currencies.json';
-import { MintProvider } from '@bloombug/react-money';
-
-const mint = new Mint({ currencies });
-
-const App = () => {
-  return (
-    <MintProvider mint={mint}>
-      <p>Inside this provider, you can use the hooks and components.</p>
-      {/* The rest of your app */}
-    </MintProvider>
-  );
-};
-```
-
-## Components
-
-### MoneyText
-
-This provides a simple formatted text version of your money.
-
-```jsx
-import { MoneyText } from '@bloombug/react-money';
-
-const Component = () => {
-  return (
-    <p>
-      <MoneyText amount={100} currency="USD" />
-      <MoneyText
-        amount={100}
-        currency="CAD"
-        currencyDisplay="narrowSymbol"
-        locale="en-CA"
-      />
-    </p>
-  );
-};
-```
-
-## Hooks
-
-### useMint()
-
-This returns the mint from the provider's context.
-
-```jsx
-import { useMint } from '@bloombug/react-money';
-
-const Component = () => {
-  const { mint } = useMint();
-
-  return <p>Component</p>;
-};
-```
-
-### useExchange()
-
-This returns the exchange from the provider's context.
-
-```jsx
-import { useExchange } from '@bloombug/react-money';
-
-const Component = () => {
-  const { exchange } = useExchange();
-
-  return <p>Component</p>;
-};
-```
-
-### useCurrency()
-
-This returns the currency from the provider's mint.
-
-```jsx
-import { useCurrency } from '@bloombug/react-money';
-
-const Component = () => {
-  const { Currency } = useCurrency();
-
-  return <p>{Currency('CAD').name}</p>;
-};
-```
-
-### useMoney()
-
-This returns the money from the provider's mint.
-
-```jsx
-import { useMoney } from '@bloombug/react-money';
-
-const Component = () => {
-  const { Money, formatMoney } = useMoney();
-
-  return (
-    <div>
-      <p>{Money(100).toLocaleString()}</p>
-      <p>{formatMoney('en-US', 100, 'CAD')}</p>
-    </div>
-  );
-};
-```
+Needs React 18.3 or later and @bloombug/money 5. Ships ESM, CommonJS and
+TypeScript types.
 
 ## Docs
 
-See [docs site](https://macdonaldr93.github.io/bloombug-money/#/) for more details, API, and other docs.
+- [Guide and API](./docs/README.md)
+- [Upgrading from v4](./docs/MIGRATING-v5.md)
+- [@bloombug/money](https://macdonaldr93.github.io/bloombug-money/)
+- [Examples](./examples)
