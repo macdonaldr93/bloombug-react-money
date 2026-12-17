@@ -26,6 +26,9 @@
     "esModuleInterop": true,
     "skipLibCheck": true,
     "forceConsistentCasingInFileNames": true,
-    "noEmit": true
+    "noEmit": true,
+    // Types for the bench's self-import before dist is built; it still
+    // loads dist at run time.
+    "paths": { "@bloombug/react-money": ["./src/index.ts"] }
   }
 }
