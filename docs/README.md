@@ -14,7 +14,7 @@ Works with React 18.3 or later and @bloombug/money 5, in the browsers and
 Node versions @bloombug/money supports (Node 22.12 or later). Upgrading from
 v4? Read the [migration guide](MIGRATING-v5.md).
 
-The package is small: everything together is under 500 B minified and
+The package is small: everything together is about 650 B minified and
 brotlied, on top of React and @bloombug/money, which are peer dependencies.
 
 ## Concepts
@@ -187,6 +187,13 @@ renderToString(app); // => 'USD 5.00, EUR 1,234.50'
 Leave `locales` out to use the Mint's `defaultLocale`. A locale tag Intl
 rejects throws `RangeError` while rendering, and options in the place of
 `locales` throw `TypeError`, as they do for `format()`.
+
+Components that ask for the same locales and options share one formatter, so
+calling `useMoneyFormatter()` in every row of a list is cheap, and it returns
+the same function from one render to the next, which makes it safe in effect
+and memo dependencies. Options are compared by value: an inline
+`{ currencyDisplay: 'code' }`, new on every render, still finds the shared
+formatter. Each Mint keeps the 100 it used most recently.
 
 ## MoneyText
 
@@ -451,6 +458,24 @@ const ui = (
 
 render(ui).container.textContent === price.format(); // => true
 ```
+
+## Performance
+
+Times to render a list of 1,000 prices, from `npm run bench` on Node 24 with
+React 19's production build. Client times are in jsdom, which is slower than
+a browser, so compare them with each other.
+
+| Each price rendered with                | Server | Mount  | Re-render |
+| --------------------------------------- | ------ | ------ | --------- |
+| A precomputed string (React's own cost) | 0.1 ms | 1.5 ms | 0.1 ms    |
+| One `useMoneyFormatter()` for the list  | 0.3 ms | 1.7 ms | 0.3 ms    |
+| `money.format()`                        | 0.4 ms | 1.8 ms | 0.4 ms    |
+| `useMoneyFormatter()` in each row       | 0.5 ms | 2.0 ms | 0.5 ms    |
+| `<MoneyText>`                           | 0.6 ms | 3.2 ms | 0.7 ms    |
+| `<MoneyText>` with inline `options`     | 0.8 ms | 3.5 ms | 0.9 ms    |
+
+Formatting is a small part of each render; most of the time is React's. See
+[bench/README.md](../bench/README.md) to run them yourself.
 
 ## Errors
 

@@ -15,7 +15,7 @@ immutable money for JavaScript and TypeScript.
   and the browser format money the same way.
 - **Server Components.** `MoneyText` needs no provider and runs on the
   server; the provider and hooks are marked `'use client'` for you.
-- **Small.** Under 500 B minified and brotlied, with React and
+- **Small.** About 650 B minified and brotlied, with React and
   @bloombug/money as peer dependencies.
 
 ```tsx
@@ -52,6 +52,12 @@ npm install @bloombug/react-money @bloombug/money
 
 Needs React 18.3 or later and @bloombug/money 5. Ships ESM, CommonJS and
 TypeScript types.
+
+## Performance
+
+Rendering 1,000 prices on the server takes about 0.5 ms with a
+`useMoneyFormatter()` in every row and 0.6 ms with `MoneyText`, close to
+calling `money.format()` yourself (0.4 ms). See [Performance](./docs/README.md#performance) for the numbers.
 
 ## Docs
 
