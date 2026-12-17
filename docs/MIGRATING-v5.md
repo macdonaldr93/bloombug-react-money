@@ -22,23 +22,23 @@ and `MoneyText` to show Money. What changed:
 
 ## Quick reference
 
-| v4                                                  | v5                                                                       |
-| --------------------------------------------------- | ------------------------------------------------------------------------ |
-| `import { Mint, USD } from '@bloombug/react-money'` | `import { Mint, USD } from '@bloombug/money'`                            |
-| `<MintProvider mint={new Mint()}>`                  | `<MintProvider mint={new Mint({ currencies, defaultLocale: 'en-US' })}>` |
-| No provider: a default Mint                         | `useMint()` throws outside a `MintProvider`                              |
-| `const { mint } = useMint()`                        | `const mint = useMint()`                                                 |
-| `const { Money } = useMoney()`                      | `const { Money } = useMint()`                                            |
-| `formatMoney(1999)`                                 | `fromMinor(1999).format()`; **silent:** `Money(1999)` is $1,999.00       |
-| `formatMoney(amount, currency, locales, options)`   | `Money(amount, currency).format(locales, options)`                       |
-| `formatMoney` in a list                             | `const format = useMoneyFormatter(locales, options)`                     |
-| `useExchange()`                                     | An `Exchange` from @bloombug/money in your own state                     |
-| `<MoneyText amount={1999} currency="CAD" />`        | `<MoneyText money={fromMinor(1999, 'CAD')} />`                           |
-| `<MoneyText amount={money} />`                      | `<MoneyText money={money} />`                                            |
-| `<MoneyText amount={m} currencyDisplay="code" />`   | `<MoneyText money={m} options={{ currencyDisplay: 'code' }} />`          |
-| `IMintContext`                                      | Removed: `useMint()` returns a `Mint`                                    |
-| React 16+, Node 12+                                 | React 18.3+, Node 22.12+                                                 |
-| `@bloombug/jest-money`                              | Assert on `String(money)` or `format()` output                           |
+| v4                                                  | v5                                                                                                                             |
+| --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `import { Mint, USD } from '@bloombug/react-money'` | `import { Mint, USD } from '@bloombug/money'`                                                                                  |
+| `<MintProvider mint={new Mint()}>`                  | `const mint = new Mint({ currencies, defaultCurrency: USD, defaultLocale: 'en-US' })`, once, then `<MintProvider mint={mint}>` |
+| No provider: a default Mint                         | `useMint()` throws outside a `MintProvider`                                                                                    |
+| `const { mint } = useMint()`                        | `const mint = useMint()`                                                                                                       |
+| `const { Money } = useMoney()`                      | `const { Money } = useMint()`                                                                                                  |
+| `formatMoney(1999)`                                 | `fromMinor(1999).format()`; **silent:** `Money(1999)` is $1,999.00                                                             |
+| `formatMoney(amount, currency, locales, options)`   | `Money(amount, currency).format(locales, options)`                                                                             |
+| `formatMoney` in a list                             | `const format = useMoneyFormatter(locales, options)`                                                                           |
+| `useExchange()`, documented but never exported      | An `Exchange` from @bloombug/money in your own state                                                                           |
+| `<MoneyText amount={1999} currency="CAD" />`        | `<MoneyText money={fromMinor(1999, 'CAD')} />`                                                                                 |
+| `<MoneyText amount={money} />`                      | `<MoneyText money={money} />`                                                                                                  |
+| `<MoneyText amount={m} currencyDisplay="code" />`   | `<MoneyText money={m} options={{ currencyDisplay: 'code' }} />`                                                                |
+| `IMintContext`                                      | Removed: `useMint()` returns a `Mint`                                                                                          |
+| React 16+, Node 12+                                 | React 18.3+, Node 22.12+                                                                                                       |
+| `@bloombug/jest-money`                              | Assert on `String(money)` or `format()` output                                                                                 |
 
 ## Installing
 
@@ -56,7 +56,11 @@ import { Mint, USD } from '@bloombug/money';
 import { MoneyText } from '@bloombug/react-money';
 import { renderToString } from 'react-dom/server';
 
-const { Money } = new Mint({ currencies: { USD }, defaultCurrency: USD });
+const { Money } = new Mint({
+  currencies: { USD },
+  defaultCurrency: USD,
+  defaultLocale: 'en-US',
+});
 
 renderToString(<MoneyText money={Money('5')} />); // => '<span>$5.00</span>'
 ```
@@ -95,15 +99,17 @@ renderToString(app); // => '$5.00'
 renderToString(<Price />); // throws Error
 ```
 
-`children` is any React node, where v4 accepted a single element or string.
+`children` is any React node, where v4 accepted a single element, string or
+number.
 The provider also renders less: in v4 every component that read the Mint
 rendered again whenever the provider's parent did; in v5 they don't, as long
 as you pass the same Mint.
 
 ## useMint and useMoney
 
-`useMint()` returned `{ mint }`; it now returns the Mint. Its methods are
-bound, so destructure them where you used `useMoney()`:
+`useMint()` returned `{ mint }`; it now returns the Mint. `useMoney()` is
+gone: it returned the Mint's methods, and v5's are bound, so destructure them
+from `useMint()` instead:
 
 ```tsx
 import { Mint, USD } from '@bloombug/money';
@@ -142,7 +148,8 @@ returns a function for formatting many amounts with the same settings.
 
 ## useExchange
 
-v4's Mint held an exchange, and `useExchange()` returned it. A v5 Mint
+v4's Mint held an exchange, and v4's README documented a `useExchange()` that
+returned it, but the package never exported it. A v5 Mint
 doesn't: conversion is an `Exchange` you build from a `RateProvider`. Keep it
 wherever your app keeps other shared data; see
 [Exchange rates](README.md#exchange-rates).
@@ -166,7 +173,7 @@ const { Money, fromMinor } = new Mint({
 
 // v4: <MoneyText amount={1999} />
 renderToString(<MoneyText money={fromMinor(1999)} />); // => '<span>$19.99</span>'
-// v4: <MoneyText amount={1999} /> meant this; v5 reads 1999 as dollars
+// Not the same: v5 reads 1999 as dollars
 renderToString(<MoneyText money={Money(1999)} />); // => '<span>$1,999.00</span>'
 ```
 
