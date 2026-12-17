@@ -468,18 +468,19 @@ render(ui).container.textContent === price.format(); // => true
 ## Performance
 
 Times to render a list of 1,000 prices, from
-`NODE_ENV=production npm run bench` with React 19 on Node 24 and an Apple M5
-Pro: the mean of each row, for some of the bench's rows. Client times are in
-jsdom, which is slower than a browser, so compare them with each other.
+`NODE_ENV=production npm run bench` with React 19 and @bloombug/money 5.0.1 on
+Node 24 and an Apple M5 Pro: the mean of each row, for some of the bench's
+rows. Client times are in jsdom, which is slower than a browser, so compare
+them with each other.
 
 | Row                         | Each price rendered with                     | Server | Mount  | Re-render |
 | --------------------------- | -------------------------------------------- | ------ | ------ | --------- |
 | strings (React only)        | A precomputed string: React's own cost       | 0.1 ms | 1.5 ms | 0.1 ms    |
 | useMoneyFormatter() once    | One `useMoneyFormatter()` for the list       | 0.3 ms | 1.7 ms | 0.3 ms    |
 | money.format()              | `money.format()` in the list's render        | 0.4 ms | 1.8 ms | 0.4 ms    |
-| useMoneyFormatter() per row | `useMoneyFormatter()` in each row            | 0.5 ms | 2.0 ms | 0.6 ms    |
-| MoneyText                   | `<MoneyText money={money} />`                | 0.6 ms | 3.3 ms | 0.7 ms    |
-| MoneyText with options      | `<MoneyText>` with new `options` each render | 0.8 ms | 3.7 ms | 0.9 ms    |
+| useMoneyFormatter() per row | `useMoneyFormatter()` in each row            | 0.5 ms | 2.1 ms | 0.6 ms    |
+| MoneyText                   | `<MoneyText money={money} />`                | 0.6 ms | 3.4 ms | 0.7 ms    |
+| MoneyText with options      | `<MoneyText>` with new `options` each render | 0.5 ms | 3.3 ms | 0.6 ms    |
 
 On the server most of the time is formatting; on mount, React's own work is.
 A `useMoneyFormatter()` in each row costs 0.2 ms more than one for the list.

@@ -70,7 +70,7 @@
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "0.18.5",
-    "@bloombug/money": "5.0.0",
+    "@bloombug/money": "5.0.1",
     "@eslint/js": "10.0.1",
     "@size-limit/preset-small-lib": "14.3.0",
     "@stylistic/eslint-plugin": "6.1.0",
