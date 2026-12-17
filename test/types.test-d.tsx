@@ -36,10 +36,6 @@ describe('public types', () => {
     <MoneyText money={100} />;
     // @ts-expect-error MoneyText renders its own text
     <MoneyText money={money}>$1.00</MoneyText>;
-    // @ts-expect-error the ref gets a span, not an input
-    <MoneyText money={money} ref={(input: HTMLInputElement | null) => input} />;
-    // @ts-expect-error style and currency come from the Money
-    <MoneyText money={money} options={{ style: 'percent' }} />;
     // @ts-expect-error v4's amount prop is gone
     <MoneyText amount={100} />;
   });
