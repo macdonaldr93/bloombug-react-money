@@ -94,12 +94,13 @@ describe('<MintProvider>', () => {
   it('throws a TypeError for anything but a Mint', () => {
     quietErrors();
 
-    expect(() =>
-      renderStrict(
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-class-instance-assignment -- the point of the test
-        <MintProvider mint={{} as Mint}>x</MintProvider>
-      )
-    ).toThrow(TypeError);
+    for (const value of [{}, null, 'USD']) {
+      expect(() =>
+        renderStrict(
+          <MintProvider mint={value as unknown as Mint}>x</MintProvider>
+        )
+      ).toThrow(TypeError);
+    }
   });
 
   it('names the context for React DevTools', () => {
