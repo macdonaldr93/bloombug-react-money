@@ -44,19 +44,32 @@ export function formatterFor(
   return format;
 }
 
-/** What JSON keeps apart; anything else, like an Intl.Locale, becomes {}. */
-const keyable = ['string', 'number', 'boolean', 'undefined'];
-
 /**
  * The cache key, or undefined when a locale or option can't be keyed by
- * value: two Intl.Locales would share one. Those calls go uncached.
+ * value: JSON turns an Intl.Locale into {}, so two would share one. Those
+ * calls go uncached.
  */
 function keyFor(
   locales: string | string[] | undefined,
   options: CurrencyFormatOptions | undefined
 ): string | undefined {
-  const values: unknown[] = [locales, Object.values(options ?? {})].flat();
-  return values.every((value) => keyable.includes(typeof value))
-    ? JSON.stringify([locales, options])
-    : undefined;
+  const keyable = Array.isArray(locales)
+    ? locales.every(isKeyable)
+    : isKeyable(locales);
+  if (!keyable) return undefined;
+  for (const value of Object.values<unknown>(options ?? {})) {
+    if (!isKeyable(value)) return undefined;
+  }
+  return JSON.stringify([locales, options]);
+}
+
+/** What JSON keeps apart: strings, numbers, booleans and absent values. */
+function isKeyable(value: unknown): boolean {
+  const type = typeof value;
+  return (
+    type === 'string' ||
+    type === 'number' ||
+    type === 'boolean' ||
+    type === 'undefined'
+  );
 }
