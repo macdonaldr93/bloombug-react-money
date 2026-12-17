@@ -1,6 +1,6 @@
 // Renders the built package as a Server Component and prints the React
 // Server Components payload. Run under the react-server condition with the
-// loader from register.mjs; see test/rsc.test.ts.
+// loader from register.mjs; scripts/check-dist.mjs runs it.
 import { PassThrough } from 'node:stream';
 import { text } from 'node:stream/consumers';
 import { createElement } from 'react';
