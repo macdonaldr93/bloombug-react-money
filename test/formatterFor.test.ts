@@ -52,5 +52,27 @@ describe('formatterFor()', () => {
     expect(formatterFor(mint, locale('en-CA'), undefined)(money)).toBe(
       '$1,234.50'
     );
+    expect(formatterFor(mint, [locale('en-CA')], undefined)).not.toBe(
+      formatterFor(mint, [locale('en-CA')], undefined)
+    );
+  });
+
+  it("doesn't share formatters for options it can't key by value", () => {
+    const mint = createMint();
+    // Intl reads an option with toString(), which JSON can't see.
+    const code = { toString: () => 'code' } as unknown as 'code';
+    const options = { currencyDisplay: code };
+
+    expect(formatterFor(mint, undefined, options)).not.toBe(
+      formatterFor(mint, undefined, options)
+    );
+  });
+
+  it('shares formatters for a list of locale tags', () => {
+    const mint = createMint();
+
+    expect(formatterFor(mint, ['fr-CA', 'en-CA'], undefined)).toBe(
+      formatterFor(mint, ['fr-CA', 'en-CA'], undefined)
+    );
   });
 });
