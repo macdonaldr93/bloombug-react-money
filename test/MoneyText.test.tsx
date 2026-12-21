@@ -73,7 +73,10 @@ describe('<MoneyText>', () => {
     const json = { amount: '1.00', currencyCode: 'USD' } as unknown as Money;
 
     expect(() => renderStrict(<MoneyText money={json} />)).toThrow(
-      '<MoneyText> needs Money as its money prop'
+      new TypeError(
+        '<MoneyText> needs Money as its money prop, from a Mint of the same ' +
+          'copy of @bloombug/money (see npm ls @bloombug/money)'
+      )
     );
   });
 
