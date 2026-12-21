@@ -34,7 +34,7 @@ interface Sample {
   code: string;
 }
 
-/** The lines of the assertions that ran, filled in by the samples' helpers. */
+// On globalThis because each sample is a module of its own.
 const ran = new Set<number>();
 (globalThis as { __docsRan?: Set<number> }).__docsRan = ran;
 

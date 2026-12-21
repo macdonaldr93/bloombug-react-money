@@ -4,7 +4,7 @@ import { configDefaults, defineConfig } from 'vitest/config';
 
 const entry = fileURLToPath(new URL('src/index', import.meta.url));
 
-/** Whether an import names src/index.ts, with or without its extension. */
+// Tests import the entry without its extension, the docs test with it.
 function isEntry(path: string) {
   return path.replace(/\.ts$/, '') === entry;
 }

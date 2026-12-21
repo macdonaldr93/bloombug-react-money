@@ -28,7 +28,7 @@ const dist = `${root}dist/`;
 const pkg = /** @type {{ name: string, exports: Record<string, Entry> }} */ (
   JSON.parse(readFileSync(`${root}package.json`, 'utf8'))
 );
-// What the exports map points at, plus the client module the index imports.
+// The client module isn't in the exports map: only the index imports it.
 const files = [
   ...Object.keys(pkg.exports)
     .filter((subpath) => subpath !== './package.json')
@@ -56,7 +56,8 @@ if (missing.length > 0) {
   smoke(esm, moneyEsm);
   console.log('ESM build OK');
 
-  // Each build gets a Mint from the copy of @bloombug/money it loads itself.
+  // MintProvider refuses a Mint from another copy of @bloombug/money, and
+  // each build loads its own.
   const cjs = /** @type {Library} */ (require(pkg.name));
   const moneyCjs = /** @type {MoneyLibrary} */ (require('@bloombug/money'));
   smoke(cjs, moneyCjs);

@@ -74,7 +74,7 @@ export default defineConfig(
           format: ['camelCase'],
           leadingUnderscore: 'allow',
         },
-        // Components and contexts are PascalCase.
+        // JSX reads lowercase names as HTML tags, so components are PascalCase.
         { selector: 'function', format: ['camelCase', 'PascalCase'] },
         {
           selector: 'variable',

@@ -32,8 +32,8 @@ describe('public types', () => {
       ref={createRef<HTMLSpanElement>()}
     />;
 
-    // Passed through as possibly undefined, even with
-    // exactOptionalPropertyTypes on.
+    // Users with exactOptionalPropertyTypes on still pass values that may be
+    // undefined.
     <MoneyText money={money} locales={maybeLocale} options={maybeOptions} />;
 
     // @ts-expect-error money is required
