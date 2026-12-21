@@ -33,13 +33,15 @@ function Cart({ items }: { items: MoneyV2[] }) {
   );
 }
 
-const app = (mint: Mint) => (
-  <StrictMode>
-    <MintProvider mint={mint}>
-      <Cart items={lines} />
-    </MintProvider>
-  </StrictMode>
-);
+function app(mint: Mint) {
+  return (
+    <StrictMode>
+      <MintProvider mint={mint}>
+        <Cart items={lines} />
+      </MintProvider>
+    </StrictMode>
+  );
+}
 
 /** Server HTML hydrated in the browser; returns every hydration error React reported. */
 async function hydrate(server: ReactElement, client: ReactElement) {

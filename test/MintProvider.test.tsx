@@ -28,16 +28,19 @@ describe('<MintProvider>', () => {
   it("doesn't re-render consumers when its parent re-renders", () => {
     const mint = createMint();
     let renders = 0;
-    const Consumer = memo(function Consumer() {
+    function Locale() {
       renders++;
       return useMint().defaultLocale;
-    });
-    const tree = (label: string) => (
-      <MintProvider mint={mint}>
-        {label}
-        <Consumer />
-      </MintProvider>
-    );
+    }
+    const Consumer = memo(Locale);
+    function tree(label: string) {
+      return (
+        <MintProvider mint={mint}>
+          {label}
+          <Consumer />
+        </MintProvider>
+      );
+    }
 
     const { container, rerender } = renderStrict(tree('first:'));
     const before = renders;

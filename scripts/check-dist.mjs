@@ -95,10 +95,14 @@ function copies(esm, cjs) {
 
 /** The directive layout that Server Components bundlers rely on. */
 function boundary() {
-  const read = (/** @type {string} */ file) =>
-    readFileSync(`${dist}${file}`, 'utf8');
-  const prologue = (/** @type {string} */ code) =>
-    /^(?:\s*(['"])use [a-z]+\1;?)*/.exec(code)?.[0] ?? '';
+  /** @param {string} file */
+  function read(file) {
+    return readFileSync(`${dist}${file}`, 'utf8');
+  }
+  /** @param {string} code */
+  function prologue(code) {
+    return /^(?:\s*(['"])use [a-z]+\1;?)*/.exec(code)?.[0] ?? '';
+  }
   const directive = /(['"])use client\1/;
 
   for (const file of ['client.js', 'client.cjs']) {

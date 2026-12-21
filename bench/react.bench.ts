@@ -29,8 +29,9 @@ const prices: Money[] = Array.from({ length: N }, (_, i) =>
 );
 const texts = prices.map((m) => m.format());
 
-const list = (rows: ReactNode[]) =>
-  h(MintProvider, { mint }, h('ul', null, rows));
+function list(rows: ReactNode[]) {
+  return h(MintProvider, { mint }, h('ul', null, rows));
+}
 
 // One formatter for the whole list.
 function FormattedList() {
@@ -94,14 +95,17 @@ function scenario(title: string, rows: Record<string, Run>) {
   });
 }
 
-const map = (make: (tree: () => ReactNode) => Run) =>
-  Object.fromEntries(
+function map(make: (tree: () => ReactNode) => Run) {
+  return Object.fromEntries(
     Object.entries(trees).map(([name, tree]) => [name, make(tree)])
   );
+}
 
 scenario(
   'server: renderToString of 1,000 prices',
-  map((tree) => () => void renderToString(tree()))
+  map((tree) => () => {
+    renderToString(tree());
+  })
 );
 
 // Client rendering in jsdom: fine for comparing rows with each other, not

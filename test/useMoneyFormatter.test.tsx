@@ -62,7 +62,10 @@ describe('useMoneyFormatter()', () => {
       const seen: unknown[] = [];
       renderStrict(
         <MintProvider mint={mint}>
-          {ui((f) => (seen.push(f), null))}
+          {ui((f) => {
+            seen.push(f);
+            return null;
+          })}
         </MintProvider>
       );
       return seen;
@@ -110,7 +113,12 @@ describe('useMoneyFormatter()', () => {
         <>
           <Hook record={record} />
           <MintProvider mint={other}>
-            <Hook record={(f) => ((fromOther = f), null)} />
+            <Hook
+              record={(f) => {
+                fromOther = f;
+                return null;
+              }}
+            />
           </MintProvider>
         </>
       ));
