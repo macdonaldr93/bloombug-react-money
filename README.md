@@ -66,3 +66,7 @@ with a `useMoneyFormatter()` in every row, against 0.4 ms calling
 - [@bloombug/money](https://macdonaldr93.github.io/bloombug-money/), and its
   [React page](https://macdonaldr93.github.io/bloombug-money/#/REACT)
 - [Examples](./examples)
+- [Storefront example](https://github.com/macdonaldr93/bloombug-examples/tree/main/storefront):
+  a Shopify-style product page and cart, with prices rendered by `MoneyText`
+  and the hooks, and a Liquid section rendered by
+  [@bloombug/liquidlite](https://github.com/macdonaldr93/liquidlite)
