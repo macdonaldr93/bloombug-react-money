@@ -46,7 +46,8 @@ export default defineConfig(({ mode }) => ({
     coverage: {
       provider: 'v8',
       include: ['src/**/*.{ts,tsx}'],
-      thresholds: { lines: 95, branches: 90, functions: 95, statements: 95 },
+      // The suite covers every line; any gap is new, untested code.
+      thresholds: { 100: true },
     },
   },
 }));
