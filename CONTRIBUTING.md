@@ -21,7 +21,7 @@ versions; nothing in the toolchain needs an install script.
 
 ```sh
 npm test            # vitest, including the code samples in the docs
-npm run lint        # eslint and prettier (`npm run format` fixes formatting)
+npm run lint        # eslint, knip and prettier (`npm run format` fixes formatting)
 npm run typecheck
 npm run build
 npm run size        # bundle size limits

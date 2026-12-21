@@ -1,0 +1,6 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "entry": ["bench/*.ts", "scripts/*.mjs", "test/rsc/*.{mjs,cjs}"],
+  // Built and linted on their own, against the package build.
+  "ignore": ["examples/**"],
+}
