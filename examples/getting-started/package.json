@@ -9,7 +9,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@bloombug/money": "5.1.0",
+    "@bloombug/money": "5.1.1",
     "@bloombug/react-money": "file:../..",
     "react": "19.3.1",
     "react-dom": "19.3.1"
