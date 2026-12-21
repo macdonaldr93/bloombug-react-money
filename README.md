@@ -1,12 +1,12 @@
 # @bloombug/react-money
 
 [![npm](https://img.shields.io/npm/v/@bloombug/react-money)](https://www.npmjs.com/package/@bloombug/react-money)
-[![CI](https://img.shields.io/github/actions/workflow/status/macdonaldr93/bloombug-react-money/main.yml?branch=main&label=CI)](https://github.com/macdonaldr93/bloombug-react-money/actions/workflows/main.yml)
+[![CI](https://img.shields.io/github/actions/workflow/status/rymacs/bloombug-react-money/main.yml?branch=main&label=CI)](https://github.com/rymacs/bloombug-react-money/actions/workflows/main.yml)
 [![React](https://img.shields.io/npm/dependency-version/@bloombug/react-money/peer/react)](https://react.dev/)
 [![License](https://img.shields.io/npm/l/@bloombug/react-money)](./LICENSE)
 
 React components and hooks for
-[@bloombug/money](https://github.com/macdonaldr93/bloombug-money): exact,
+[@bloombug/money](https://github.com/rymacs/bloombug-money): exact,
 immutable money for JavaScript and TypeScript.
 
 - **One Mint for your app.** `MintProvider` puts a Mint where every component
@@ -63,10 +63,10 @@ with a `useMoneyFormatter()` in every row, against 0.4 ms calling
 
 - [Guide and API](./docs/README.md)
 - [Upgrading from v4](./docs/MIGRATING-v5.md)
-- [@bloombug/money](https://macdonaldr93.github.io/bloombug-money/), and its
-  [React page](https://macdonaldr93.github.io/bloombug-money/#/REACT)
+- [@bloombug/money](https://rymacs.github.io/bloombug-money/), and its
+  [React page](https://rymacs.github.io/bloombug-money/#/REACT)
 - [Examples](./examples)
-- [Storefront example](https://github.com/macdonaldr93/bloombug-examples/tree/main/storefront):
+- [Storefront example](https://github.com/rymacs/bloombug-examples/tree/main/storefront):
   a Shopify-style product page and cart, with prices rendered by `MoneyText`
   and the hooks, and a Liquid section rendered by
-  [@bloombug/liquidlite](https://github.com/macdonaldr93/liquidlite)
+  [@bloombug/liquidlite](https://github.com/rymacs/liquidlite)

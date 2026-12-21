@@ -14,7 +14,7 @@ Support for 4.x ended when 5.0.0 was published. See the
 ## Reporting a vulnerability
 
 Please report vulnerabilities privately through GitHub's
-[private vulnerability reporting](https://github.com/macdonaldr93/bloombug-react-money/security/advisories/new),
+[private vulnerability reporting](https://github.com/rymacs/bloombug-react-money/security/advisories/new),
 not in a public issue. Include the version, a description of the problem and,
 if you can, a small example that reproduces it. You'll get a reply when the
 report has been looked at, and credit in the advisory if you'd like it.

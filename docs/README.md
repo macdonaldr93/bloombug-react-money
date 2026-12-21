@@ -1,7 +1,7 @@
 # @bloombug/react-money
 
 React components and hooks for
-[@bloombug/money](https://macdonaldr93.github.io/bloombug-money/).
+[@bloombug/money](https://rymacs.github.io/bloombug-money/).
 
 ```shell
 npm install @bloombug/react-money @bloombug/money
@@ -156,7 +156,7 @@ Outside a `MintProvider` it throws an `Error`:
 `useMoneyFormatter(locales?, options?)` returns a function that formats Money
 like `money.format(locales, options)`, but with the provider's Mint. It's the
 Mint's
-[`formatter()`](https://macdonaldr93.github.io/bloombug-money/#/?id=formatting-many-amounts),
+[`formatter()`](https://rymacs.github.io/bloombug-money/#/?id=formatting-many-amounts),
 which checks the locales and options once rather than on every call, so use
 it for lists and tables:
 
@@ -197,7 +197,7 @@ a `useMoneyFormatter()` in every row of a list is cheap (see
 `{ currencyDisplay: 'code' }`, new on every render, still gets the same
 function, so it's safe in effect and memo dependencies. Each Mint keeps its 64
 most recently used formatters; see
-[Formatting many amounts](https://macdonaldr93.github.io/bloombug-money/#/?id=formatting-many-amounts).
+[Formatting many amounts](https://rymacs.github.io/bloombug-money/#/?id=formatting-many-amounts).
 
 ## MoneyText
 
@@ -306,7 +306,7 @@ state is private. Pass `money.toJSON()` and read it with `fromJSON` in the
 client. For the same reason, render `MintProvider` from a client component of
 your own that creates the Mint, and pass it the locale. See
 [Frameworks](#frameworks), and
-[Server-rendered apps](https://macdonaldr93.github.io/bloombug-money/#/INTEGRATIONS?id=server-rendered-apps)
+[Server-rendered apps](https://rymacs.github.io/bloombug-money/#/INTEGRATIONS?id=server-rendered-apps)
 in the @bloombug/money docs.
 
 ## Frameworks
@@ -434,7 +434,7 @@ renderToString(<MoneyText money={inCAD} />); // => '<span>$13.54</span>'
 
 When rates refresh, build a new `Exchange` and put it in state, so the
 components that use it render again. See
-[Live rates](https://macdonaldr93.github.io/bloombug-money/#/?id=live-rates).
+[Live rates](https://rymacs.github.io/bloombug-money/#/?id=live-rates).
 
 ## Testing
 
@@ -501,7 +501,7 @@ See [bench/README.md](../bench/README.md) to run them yourself.
 
 Errors from @bloombug/money, such as `MissingCurrencyError` from `Money()`,
 come through unchanged; see
-[Errors](https://macdonaldr93.github.io/bloombug-money/#/?id=errors). They're
+[Errors](https://rymacs.github.io/bloombug-money/#/?id=errors). They're
 thrown while rendering, so an error boundary above the component catches them.
 
 ## Packaging

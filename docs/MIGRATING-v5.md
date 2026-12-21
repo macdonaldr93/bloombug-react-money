@@ -1,6 +1,6 @@
 # Upgrading from v4 to v5
 
-v5 follows [@bloombug/money v5](https://macdonaldr93.github.io/bloombug-money/#/MIGRATING-v5),
+v5 follows [@bloombug/money v5](https://rymacs.github.io/bloombug-money/#/MIGRATING-v5),
 which rewrote the core. Read its migration guide first: most of the work of
 upgrading is there, in how you create and read Money. This guide covers the
 React side.
@@ -18,7 +18,7 @@ and `MoneyText` to show Money. What changed:
 > $19.99; v5 reads it as $1,999.00, and nothing throws. The same goes for
 > `<MoneyText amount={1999} />` and `formatMoney(1999)`: as you rewrite them,
 > use `fromMinor(1999)` or `Money('19.99')`. See
-> [Amounts are major units](https://macdonaldr93.github.io/bloombug-money/#/MIGRATING-v5?id=amounts-are-major-units).
+> [Amounts are major units](https://rymacs.github.io/bloombug-money/#/MIGRATING-v5?id=amounts-are-major-units).
 
 ## Quick reference
 

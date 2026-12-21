@@ -19,11 +19,11 @@
     "react-component",
     "typescript"
   ],
-  "homepage": "https://github.com/macdonaldr93/bloombug-react-money#readme",
-  "bugs": "https://github.com/macdonaldr93/bloombug-react-money/issues",
+  "homepage": "https://github.com/rymacs/bloombug-react-money#readme",
+  "bugs": "https://github.com/rymacs/bloombug-react-money/issues",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/macdonaldr93/bloombug-react-money.git"
+    "url": "git+https://github.com/rymacs/bloombug-react-money.git"
   },
   "author": "Ryan Macdonald <hi@ryanmacdonald.ca>",
   "license": "MIT",
