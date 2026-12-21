@@ -33,6 +33,11 @@ export default defineConfig(({ mode }) => ({
   plugins: mode.startsWith('dist')
     ? [useDist(mode === 'dist-cjs' ? '.cjs' : '.js')]
     : [],
+  // Otherwise the package's own name resolves to dist/, which CI hasn't built
+  // yet when the type tests run.
+  resolve: {
+    alias: { '@bloombug/react-money': `${entry}.ts` },
+  },
   test: {
     globals: true,
     environment: 'jsdom',
