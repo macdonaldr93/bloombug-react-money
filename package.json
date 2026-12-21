@@ -3,6 +3,7 @@
   "version": "5.0.0",
   "description": "Format money and currency in React: a MoneyText component and hooks for @bloombug/money, with Server Components support",
   "keywords": [
+    "bloombug",
     "money",
     "currency",
     "react",
