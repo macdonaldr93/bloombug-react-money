@@ -6,6 +6,17 @@ follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- SECURITY.md describes the security model: what `MoneyText` renders, which
+  props reach the `<span>` unchanged, and what counts as a vulnerability.
+- The README links the
+  [storefront example](https://github.com/macdonaldr93/bloombug-examples/tree/main/storefront),
+  a product page and cart in React built with `@bloombug/money`,
+  `@bloombug/react-money` and `@bloombug/liquidlite`.
+- More npm keywords and a clearer description, so the package is easier to
+  find.
+
 ### Changed
 
 - `MoneyText`'s `locales` and `options` props accept `undefined`, so a value
