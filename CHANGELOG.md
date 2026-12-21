@@ -4,7 +4,7 @@ All notable changes to this project are documented here. The format is based
 on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project
 follows [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [5.0.1] - 2026-12-20
 
 ### Added
 
@@ -76,5 +76,5 @@ published.
 Earlier releases are listed on
 [GitHub](https://github.com/macdonaldr93/bloombug-react-money/tags).
 
-[Unreleased]: https://github.com/macdonaldr93/bloombug-react-money/compare/v5.0.0...HEAD
+[5.0.1]: https://github.com/macdonaldr93/bloombug-react-money/compare/v5.0.0...v5.0.1
 [5.0.0]: https://github.com/macdonaldr93/bloombug-react-money/compare/v4.2.0...v5.0.0
