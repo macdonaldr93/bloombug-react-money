@@ -9,6 +9,7 @@ jobs:
   build:
     name: Node ${{ matrix.node }} on ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
     strategy:
       matrix:
         node: [22, 24, 26]
@@ -39,6 +40,7 @@ jobs:
   react:
     name: React ${{ matrix.react }}
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     strategy:
       matrix:
         # Exact versions, so CI never installs a release younger than the
