@@ -1,7 +1,7 @@
 {
   "name": "@bloombug/react-money",
   "version": "5.0.0",
-  "description": "React components and hooks for @bloombug/money",
+  "description": "Format money and currency in React: a MoneyText component and hooks for @bloombug/money, with Server Components support",
   "keywords": [
     "money",
     "currency",
@@ -9,6 +9,13 @@
     "react-hooks",
     "server-components",
     "format",
+    "formatting",
+    "currency-format",
+    "money-format",
+    "intl",
+    "locale",
+    "i18n",
+    "react-component",
     "typescript"
   ],
   "homepage": "https://github.com/macdonaldr93/bloombug-react-money#readme",
