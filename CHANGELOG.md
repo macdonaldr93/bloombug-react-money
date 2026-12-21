@@ -4,6 +4,13 @@ All notable changes to this project are documented here. The format is based
 on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project
 follows [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Changed
+
+- `MoneyText`'s `locales` and `options` props accept `undefined`, so a value
+  that may be undefined can be passed with `exactOptionalPropertyTypes` on.
+
 ## [5.0.0] - 2026-12-17
 
 v5 supports [@bloombug/money v5](https://github.com/macdonaldr93/bloombug-money/blob/main/CHANGELOG.md).
@@ -58,4 +65,5 @@ published.
 Earlier releases are listed on
 [GitHub](https://github.com/macdonaldr93/bloombug-react-money/tags).
 
+[Unreleased]: https://github.com/macdonaldr93/bloombug-react-money/compare/v5.0.0...HEAD
 [5.0.0]: https://github.com/macdonaldr93/bloombug-react-money/compare/v4.2.0...v5.0.0

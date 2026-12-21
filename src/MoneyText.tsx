@@ -16,9 +16,9 @@ export interface MoneyTextProps extends Omit<
   /** The Money to show. Formatted with its own Mint's defaults. */
   money: Money;
   /** Locale tags for format(). Leave out to use the Mint's defaultLocale. */
-  locales?: string | string[];
+  locales?: string | string[] | undefined;
   /** Intl.NumberFormat options for money, as for money.format(). */
-  options?: CurrencyFormatOptions;
+  options?: CurrencyFormatOptions | undefined;
 }
 
 // Declared on its own so its name stays MoneyText in the build, which React

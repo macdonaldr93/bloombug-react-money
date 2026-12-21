@@ -12,6 +12,8 @@ import {
 
 declare const money: Money;
 declare const mint: Mint;
+declare const maybeLocale: string | undefined;
+declare const maybeOptions: CurrencyFormatOptions | undefined;
 
 describe('public types', () => {
   it('MoneyText needs Money and takes span props and a span ref', () => {
@@ -29,6 +31,10 @@ describe('public types', () => {
       aria-label="Total"
       ref={createRef<HTMLSpanElement>()}
     />;
+
+    // Passed through as possibly undefined, even with
+    // exactOptionalPropertyTypes on.
+    <MoneyText money={money} locales={maybeLocale} options={maybeOptions} />;
 
     // @ts-expect-error money is required
     <MoneyText />;
