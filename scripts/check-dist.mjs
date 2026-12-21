@@ -3,7 +3,9 @@
 // Server Components boundary: the client module must start with its
 // 'use client' directive and the index must import it rather than inline it,
 // and a Server Components render must run MoneyText on the server and send
-// the provider and hooks as client references, from both builds.
+// the provider and hooks as client references, from both builds. Last, it
+// checks that require() and import share one copy, and reruns itself with
+// require(esm) off so the CommonJS build is rendered too.
 // Fails when dist/ hasn't been built; `npm run test:dist` builds first.
 /* eslint-disable @typescript-eslint/no-unsafe-assignment --
    JSON.parse(), import() and require() return any; the JSDoc casts type them. */
@@ -14,11 +16,13 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { createElement } from 'react';
 import { renderToString } from 'react-dom/server';
-import { Mint, USD } from '@bloombug/money';
+import * as moneyEsm from '@bloombug/money';
 
 /** @typedef {typeof import('../src/index.ts')} Library */
+/** @typedef {typeof import('@bloombug/money')} MoneyLibrary */
 /** @typedef {{ import: { default: string }, require: { default: string } }} Entry */
 
+const require = createRequire(import.meta.url);
 const root = fileURLToPath(new URL('..', import.meta.url));
 const dist = `${root}dist/`;
 const pkg = /** @type {{ name: string, exports: Record<string, Entry> }} */ (
@@ -49,12 +53,44 @@ if (missing.length > 0) {
 
   // Loaded by package name, so the exports map is what resolves each entry.
   const esm = /** @type {Library} */ (await import(pkg.name));
-  smoke(esm);
+  smoke(esm, moneyEsm);
   console.log('ESM build OK');
 
-  const cjs = /** @type {Library} */ (createRequire(import.meta.url)(pkg.name));
-  smoke(cjs);
+  // Each build gets a Mint from the copy of @bloombug/money it loads itself.
+  const cjs = /** @type {Library} */ (require(pkg.name));
+  const moneyCjs = /** @type {MoneyLibrary} */ (require('@bloombug/money'));
+  smoke(cjs, moneyCjs);
   console.log('require() OK');
+
+  copies(esm, cjs);
+}
+
+/**
+ * Two copies would mean two contexts, and a hook from one can't see a
+ * provider from the other. With require(esm) on, the "module-sync" condition
+ * sends require() to the ESM build, so there must be one copy; the rerun with
+ * it off checks the CommonJS fallback, which is a second copy.
+ * @param {Library} esm
+ * @param {Library} cjs
+ */
+function copies(esm, cjs) {
+  if (process.features.require_module) {
+    assert.equal(cjs.MintProvider, esm.MintProvider, 'two copies loaded');
+    assert.equal(cjs.useMint, esm.useMint, 'two copies loaded');
+    console.log('require() and import share one copy');
+    execFileSync(
+      process.execPath,
+      ['--no-experimental-require-module', fileURLToPath(import.meta.url)],
+      { stdio: 'inherit' }
+    );
+    return;
+  }
+  assert.notEqual(cjs.MintProvider, esm.MintProvider);
+  console.log('require() falls back to the CommonJS build');
+  assert.throws(() => {
+    smoke({ ...cjs, MintProvider: esm.MintProvider }, moneyEsm);
+  }, new Error('useMint() must be used inside <MintProvider>'));
+  console.log("A provider from the other copy isn't seen");
 }
 
 /** The directive layout that Server Components bundlers rely on. */
@@ -141,8 +177,12 @@ function serverComponents() {
   );
 }
 
-/** @param {Library} library */
-function smoke({ MintProvider, MoneyText, useMint, useMoneyFormatter }) {
+/**
+ * @param {Library} library
+ * @param {MoneyLibrary} money
+ */
+function smoke(library, { Mint, USD }) {
+  const { MintProvider, MoneyText, useMint, useMoneyFormatter } = library;
   const mint = new Mint({ currencies: { USD }, defaultCurrency: USD });
   function Price() {
     const { Money } = useMint();
