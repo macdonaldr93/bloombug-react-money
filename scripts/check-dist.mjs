@@ -4,8 +4,7 @@
 // 'use client' directive and the index must import it rather than inline it,
 // and a Server Components render must run MoneyText on the server and send
 // the provider and hooks as client references, from both builds.
-// Skips with a message when dist/ hasn't been built; `npm run test:dist`
-// builds first.
+// Fails when dist/ hasn't been built; `npm run test:dist` builds first.
 /* eslint-disable @typescript-eslint/no-unsafe-assignment --
    JSON.parse(), import() and require() return any; the JSDoc casts type them. */
 import assert from 'node:assert/strict';
@@ -18,19 +17,29 @@ import { renderToString } from 'react-dom/server';
 import { Mint, USD } from '@bloombug/money';
 
 /** @typedef {typeof import('../src/index.ts')} Library */
+/** @typedef {{ import: { default: string }, require: { default: string } }} Entry */
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const dist = `${root}dist/`;
-const pkg = /** @type {{ name: string }} */ (
+const pkg = /** @type {{ name: string, exports: Record<string, Entry> }} */ (
   JSON.parse(readFileSync(`${root}package.json`, 'utf8'))
 );
-const files = ['index.js', 'index.cjs', 'client.js', 'client.cjs'];
-const missing = files.filter((file) => !existsSync(`${dist}${file}`));
+// What the exports map points at, plus the client module the index imports.
+const files = [
+  ...Object.keys(pkg.exports)
+    .filter((subpath) => subpath !== './package.json')
+    .flatMap((subpath) => {
+      const entry = /** @type {Entry} */ (pkg.exports[subpath]);
+      return [entry.import.default, entry.require.default];
+    }),
+  './dist/client.js',
+  './dist/client.cjs',
+];
+const missing = files.filter((file) => !existsSync(`${root}${file}`));
 
 if (missing.length > 0) {
-  console.log(
-    `Skipping the dist check: ${missing.join(', ')} not built. Run \`npm run test:dist\`.`
-  );
+  console.error(`${missing.join(', ')} not built. Run \`npm run test:dist\`.`);
+  process.exitCode = 1;
 } else {
   boundary();
   console.log("'use client' is on the client module only");
