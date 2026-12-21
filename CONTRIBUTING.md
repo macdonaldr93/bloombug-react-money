@@ -1,7 +1,7 @@
 # Contributing
 
 Thanks for helping out. Bug reports and pull requests are welcome on
-[GitHub](https://github.com/macdonaldr93/bloombug-react-money).
+[GitHub](https://github.com/rymacs/bloombug-react-money).
 
 ## Setup
 
