@@ -36,8 +36,11 @@ CI also runs the example against the build (see
 Please add a test for any bug fix or new behaviour.
 
 Code samples fenced as `js`, `ts`, `jsx` or `tsx` in the README and `docs/`
-run as tests. Fence a sample as `tsx no-run` only when it needs something the
-tests don't have, like a framework's router.
+run as tests. A line ending in `// => value` or `// throws Name` is checked,
+and must run: one inside a component the sample never renders fails. Fence a
+sample as `tsx no-run` only when it needs something the tests don't have, like
+a framework's router. Other Markdown files, like this one, must have no
+runnable samples.
 
 ## React versions
 

@@ -5,7 +5,8 @@ import { pathToFileURL } from 'node:url';
 // Runs every ```js, ```ts, ```jsx and ```tsx block in the docs against the
 // source. Inside a block, a line ending in `// => value` asserts the
 // expression equals value, and `// throws Name` asserts it throws an error
-// with that name.
+// with that name. Every such line must run, so an assertion inside a
+// component that never renders fails the test.
 //
 // A block fenced as ```tsx no-run (or another language with no-run) is
 // skipped. Use it only for code that needs something the tests don't have,
@@ -14,6 +15,14 @@ import { pathToFileURL } from 'node:url';
 const root = resolve(__dirname, '..');
 const entry = pathToFileURL(join(root, 'src/index.ts')).href;
 const files = ['README.md', 'docs/README.md', 'docs/MIGRATING-v5.md'];
+/** Docs with no samples, checked so one added later doesn't go unrun. */
+const PROSE = [
+  'CHANGELOG.md',
+  'CONTRIBUTING.md',
+  'SECURITY.md',
+  'bench/README.md',
+  'examples/README.md',
+];
 
 const BLOCK = /^```(jsx?|tsx?)( no-run)?\n([\s\S]*?)^```$/gm;
 const RESULT = /^(\s*)(.+?);?\s*\/\/ => (.+)$/;
@@ -25,37 +34,51 @@ interface Sample {
   code: string;
 }
 
+/** The lines of the assertions that ran, filled in by the samples' helpers. */
+const ran = new Set<number>();
+(globalThis as { __docsRan?: Set<number> }).__docsRan = ran;
+
+function blocks(file: string): RegExpExecArray[] {
+  return [...readFileSync(join(root, file), 'utf8').matchAll(BLOCK)];
+}
+
 function samples(file: string): Sample[] {
-  const text = readFileSync(join(root, file), 'utf8');
-  return [...text.matchAll(BLOCK)]
+  return blocks(file)
     .filter((match) => match[2] !== ' no-run')
     .map((match) => ({
       file,
-      line: text.slice(0, match.index).split('\n').length,
+      line: match.input.slice(0, match.index).split('\n').length,
       code: match[3],
     }));
 }
 
-/** Turns the sample into a module that imports the source and checks its comments. */
-function compile(code: string): string {
+/**
+ * Turns the sample into a module that imports the source and checks its
+ * comments, and returns the line of each check, which must run.
+ */
+function compile({ code, line: fence }: Sample) {
+  const checks: number[] = [];
   const body = code
     .replaceAll(`'@bloombug/react-money'`, `'${entry}'`)
     .split('\n')
-    .map((line) => {
-      const throws = THROWS.exec(line);
+    .map((text, index) => {
+      const line = fence + 1 + index;
+      const throws = THROWS.exec(text);
+      const result = RESULT.exec(text);
       if (throws) {
+        checks.push(line);
         const [, indent, expr, name] = throws;
-        return `${indent}__throws(() => (${expr}), '${name}');`;
+        return `${indent}__throws(${line}, () => (${expr}), '${name}');`;
       }
-      const result = RESULT.exec(line);
       if (result) {
+        checks.push(line);
         const [, indent, expr, value] = result;
-        return `${indent}__equals(${expr}, ${value});`;
+        return `${indent}__equals(${line}, ${expr}, ${value});`;
       }
-      return line;
+      return text;
     })
     .join('\n');
-  return `${body}\n${HELPERS}`;
+  return { module: `${body}\n${HELPERS}`, checks };
 }
 
 const HELPERS = `
@@ -63,17 +86,23 @@ function __normalize(value) {
   // Intl uses no-break spaces in some locales; the docs use plain ones.
   return typeof value === 'string' ? value.replace(/[\\u00a0\\u202f]/g, ' ') : value;
 }
-function __equals(actual, expected) {
-  expect(__normalize(actual)).toEqual(__normalize(expected));
+function __equals(line, actual, expected) {
+  globalThis.__docsRan.add(line);
+  expect(__normalize(actual), \`line \${line}\`).toStrictEqual(__normalize(expected));
 }
-function __throws(fn, name) {
+function __throws(line, fn, name) {
+  globalThis.__docsRan.add(line);
   // React logs errors thrown while rendering; the sample expects this one.
   const quiet = vi.spyOn(console, 'error').mockImplementation(() => {});
+  let error;
   try {
-    expect(fn).toThrow(expect.objectContaining({ name }));
+    fn();
+  } catch (caught) {
+    error = caught;
   } finally {
     quiet.mockRestore();
   }
+  expect(error?.name, \`line \${line}\`).toBe(name);
 }
 `;
 
@@ -100,8 +129,17 @@ describe.each(files)('%s', (file) => {
         dir,
         `${sample.file.replace(/\W/g, '_')}-${sample.line}.tsx`
       );
-      writeFileSync(path, compile(sample.code));
+      const { module, checks } = compile(sample);
+      writeFileSync(path, module);
+      ran.clear();
       await expect(import(pathToFileURL(path).href)).resolves.toBeDefined();
+      expect(checks.filter((line) => !ran.has(line))).toEqual([]);
     }
   );
+});
+
+describe.each(PROSE)('%s', (file) => {
+  it('has no code samples', () => {
+    expect(blocks(file)).toEqual([]);
+  });
 });
