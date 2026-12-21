@@ -4,6 +4,13 @@ All notable changes to this project are documented here. The format is based
 on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project
 follows [Semantic Versioning](https://semver.org/).
 
+## [5.0.2] - 2026-12-20
+
+### Changed
+
+- Links point at the `rymacs` GitHub account, which `macdonaldr93` was
+  renamed to.
+
 ## [5.0.1] - 2026-12-20
 
 ### Added
@@ -11,7 +18,7 @@ follows [Semantic Versioning](https://semver.org/).
 - SECURITY.md describes the security model: what `MoneyText` renders, which
   props reach the `<span>` unchanged, and what counts as a vulnerability.
 - The README links the
-  [storefront example](https://github.com/macdonaldr93/bloombug-examples/tree/main/storefront),
+  [storefront example](https://github.com/rymacs/bloombug-examples/tree/main/storefront),
   a product page and cart in React built with `@bloombug/money`,
   `@bloombug/react-money` and `@bloombug/liquidlite`.
 - More npm keywords and a clearer description, so the package is easier to
@@ -24,7 +31,7 @@ follows [Semantic Versioning](https://semver.org/).
 
 ## [5.0.0] - 2026-12-17
 
-v5 supports [@bloombug/money v5](https://github.com/macdonaldr93/bloombug-money/blob/main/CHANGELOG.md).
+v5 supports [@bloombug/money v5](https://github.com/rymacs/bloombug-money/blob/main/CHANGELOG.md).
 See [Upgrading from v4 to v5](docs/MIGRATING-v5.md) for before-and-after
 examples of every change below. 4.x is no longer supported once 5.0.0 is
 published.
@@ -74,7 +81,8 @@ published.
   `Exchange` from @bloombug/money.
 
 Earlier releases are listed on
-[GitHub](https://github.com/macdonaldr93/bloombug-react-money/tags).
+[GitHub](https://github.com/rymacs/bloombug-react-money/tags).
 
-[5.0.1]: https://github.com/macdonaldr93/bloombug-react-money/compare/v5.0.0...v5.0.1
-[5.0.0]: https://github.com/macdonaldr93/bloombug-react-money/compare/v4.2.0...v5.0.0
+[5.0.2]: https://github.com/rymacs/bloombug-react-money/compare/v5.0.1...v5.0.2
+[5.0.1]: https://github.com/rymacs/bloombug-react-money/compare/v5.0.0...v5.0.1
+[5.0.0]: https://github.com/rymacs/bloombug-react-money/compare/v4.2.0...v5.0.0
