@@ -1,7 +1,6 @@
 import type { CurrencyFormatOptions, Money } from '@bloombug/money';
 
-import { MintProvider } from '../src/MintProvider';
-import { useMoneyFormatter } from '../src/useMoneyFormatter';
+import { MintProvider, useMoneyFormatter } from '../src/index';
 import { createMint, quietErrors, renderStrict } from './helpers';
 
 const mint = createMint();

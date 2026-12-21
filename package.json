@@ -56,7 +56,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:types": "vitest run --typecheck.only",
-    "test:dist": "npm run build && node scripts/check-dist.mjs",
+    "test:dist": "npm run build && node scripts/check-dist.mjs && vitest run --mode dist && vitest run --mode dist-cjs && tsc -p test/tsconfig.dist.json && tsc -p test/tsconfig.dist-cjs.json",
     "lint": "eslint . && prettier --check src test scripts bench examples .github \"docs/*.md\" \"*.{json,md,mjs,ts}\"",
     "format": "prettier --write src test scripts bench examples .github \"docs/*.md\" \"*.{json,md,mjs,ts}\"",
     "typecheck": "tsc",

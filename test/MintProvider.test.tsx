@@ -1,7 +1,8 @@
 import type { Mint } from '@bloombug/money';
 import { memo } from 'react';
-import { MintContext, MintProvider } from '../src/MintProvider';
-import { useMint } from '../src/useMint';
+import { MintProvider, useMint } from '../src/index';
+// Internal, so from src even under --mode dist: only its name is checked.
+import { MintContext } from '../src/MintProvider';
 import { createMint, quietErrors, renderStrict } from './helpers';
 
 function Seen({ onMint }: { onMint: (mint: Mint) => void }) {

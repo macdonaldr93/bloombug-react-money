@@ -1,7 +1,7 @@
 import type { Money } from '@bloombug/money';
 import { createRef } from 'react';
 
-import { MoneyText } from '../src/MoneyText';
+import { MoneyText } from '../src/index';
 import { createMint, quietErrors, renderStrict } from './helpers';
 
 const mint = createMint();

@@ -1,0 +1,11 @@
+{
+  "extends": "./tsconfig.dist.json",
+  "compilerOptions": {
+    // A CommonJS user gets the .d.cts types of both packages; the test file
+    // itself would otherwise resolve @bloombug/money's ESM types.
+    "paths": {
+      "@bloombug/react-money": ["../dist/index.d.cts"],
+      "@bloombug/money": ["../node_modules/@bloombug/money/dist/index.d.cts"]
+    }
+  }
+}

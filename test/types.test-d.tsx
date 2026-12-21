@@ -8,7 +8,7 @@ import {
   useMoneyFormatter,
   type MintProviderProps,
   type MoneyTextProps,
-} from '../src/index';
+} from '@bloombug/react-money';
 
 declare const money: Money;
 declare const mint: Mint;
@@ -60,7 +60,7 @@ describe('public types', () => {
   });
 
   it('exports nothing removed in v5', () => {
-    type Library = typeof import('../src/index');
+    type Library = typeof import('@bloombug/react-money');
 
     expectTypeOf<Library>().not.toHaveProperty('useMoney');
     expectTypeOf<Library>().not.toHaveProperty('useExchange');

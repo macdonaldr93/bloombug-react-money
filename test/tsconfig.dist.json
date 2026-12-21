@@ -1,0 +1,9 @@
+{
+  "extends": "../tsconfig.json",
+  "include": ["types.test-d.tsx"],
+  "compilerOptions": {
+    // The published declarations, checked in full like a user's build would.
+    "paths": { "@bloombug/react-money": ["../dist/index.d.ts"] },
+    "skipLibCheck": false
+  }
+}
