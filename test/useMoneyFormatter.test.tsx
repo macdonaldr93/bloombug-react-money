@@ -11,8 +11,8 @@ function Price({
   options,
 }: {
   money: Money;
-  locales?: string;
-  options?: CurrencyFormatOptions;
+  locales?: string | undefined;
+  options?: CurrencyFormatOptions | undefined;
 }) {
   const format = useMoneyFormatter(locales, options);
   return format(money);

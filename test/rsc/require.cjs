@@ -4,7 +4,11 @@
 // run under the react-server condition by scripts/check-dist.mjs.
 require('react-server-dom-webpack/node-register')();
 
-const library = require('@bloombug/react-money');
+// Through the register hook these are client references, not what the
+// source types say, so only $$typeof is read.
+const library = /** @type {Record<string, { $$typeof: symbol }>} */ (
+  /** @type {unknown} */ (require('@bloombug/react-money'))
+);
 
 for (const name of Object.keys(library).sort()) {
   const value = library[name];
