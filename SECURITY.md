@@ -18,3 +18,17 @@ Please report vulnerabilities privately through GitHub's
 not in a public issue. Include the version, a description of the problem and,
 if you can, a small example that reproduces it. You'll get a reply when the
 report has been looked at, and credit in the advisory if you'd like it.
+
+## Security model
+
+- `MoneyText` renders text in a `<span>`, which React escapes. No prop is
+  rendered as markup.
+- Props other than `money`, `locales` and `options` go to the `<span>`
+  unchanged, as with any element. What they contain is up to the caller.
+- `MintProvider` and `MoneyText` throw `TypeError` for a Mint or Money that
+  isn't from the same copy of @bloombug/money.
+- `locales` and `options` go to `Intl.NumberFormat` through @bloombug/money,
+  which throws for an invalid locale.
+
+A way to run code or inject markup through `money`, `locales` or `options`
+is a vulnerability; please report it as above.
